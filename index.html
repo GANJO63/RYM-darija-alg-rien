@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RYM — Algérie Tourisme &amp; Darija</title>
 <meta name="claude:search" content="Prototype de RYM, plateforme touristique sur l'Algérie (type Tripadvisor) avec module d'apprentissage de la darija intégré. Accueil touristique avec destinations, restaurants et activités, navigation par onglets Accueil/Explorer/Darija/Favoris/Profil, et application complète de darija algérienne (10 cours, cartes, QCM, phrases, tuteur IA).">
 <style>
@@ -95,6 +97,65 @@
 .sheet-fav-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid #2d8a4e;background:#fff;color:#2d8a4e;border-radius:999px;padding:11px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Baloo 2',cursive}
 .sheet-fav-btn.active{background:#2d8a4e;color:#fff}
 .budget-badge{position:absolute;top:8px;left:8px;z-index:2;background:rgba(26,46,30,0.75);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px}
+
+/* ===== Responsive mobile + ordinateur (ajout) ===== */
+.hero{aspect-ratio:auto;max-height:none;height:clamp(240px,75vw,420px)}
+.hero-title{font-size:clamp(22px,5.5vw,38px)}
+.hero-sub{font-size:clamp(13px,3.2vw,17px)}
+.hero-eyebrow{font-size:clamp(11px,2.6vw,13px)}
+.dest-card .photo-slot{height:auto;aspect-ratio:4/3}
+.rest-card .photo-slot{height:auto;aspect-ratio:16/10}
+.dest-card .photo-slot img,.rest-card .photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sheet-block-title svg,.sheet-fav-btn svg{width:18px;height:18px;flex-shrink:0}
+.sheet-mini-ph{position:relative}
+.sheet-mini-ph .photo-slot img{position:absolute;inset:0}
+@media(min-width:700px){
+.tour-scroll{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
+.cat-grid{grid-template-columns:repeat(6,1fr)}
+.cat-tile{padding:18px 8px}
+.cat-tile span{font-size:13px}
+.dest-grid,.listing-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+.dest-info .dn{font-size:15px}
+.dest-info .dt{font-size:12.5px}
+.rest-card{width:240px}
+.rest-name{font-size:14px}.rest-city{font-size:12.5px}
+.sec-title{font-size:20px}
+.search-bar{padding:14px 20px}.search-bar input{font-size:15px}
+.cta-darija{padding:20px}
+.filter-bar select{font-size:14px}
+.sheet-hero{max-height:420px;aspect-ratio:16/8}
+.sheet-body{max-width:820px;margin:0 auto;padding:24px}
+.sheet-title{font-size:28px}
+.sheet-text{font-size:15px}
+.content-wrapper{width:100%;max-width:1000px;margin:0 auto}
+.global-nav{justify-content:center;gap:12px}
+.nav-btn{flex:0 1 160px;font-size:12px}
+.nav-btn .nav-ic{font-size:20px}
+.grid-container{max-width:960px}
+.grid{grid-template-columns:repeat(5,1fr);gap:16px}
+.course-card{min-height:150px}
+.course-name{font-size:15px}
+.detail-content{max-width:760px;margin:0 auto}
+.detail-header{padding:14px 24px}
+}
+@media(min-width:1000px){
+.listing-grid{grid-template-columns:repeat(4,1fr)}
+.sheet-hero{aspect-ratio:16/7}
+}
+@media(max-width:360px){
+.cat-grid{gap:8px}
+.cat-tile span{font-size:10.5px}
+.options{grid-template-columns:1fr}
+.qcm-word{font-size:38px}
+}
+@media(max-width:480px){
+.cours-title{font-size:24px;padding:18px}
+.cours-section{padding:18px}
+.cours-section-title{margin:-18px -18px 14px -18px;padding:14px 18px;font-size:18px}
+.cours-content{font-size:16px;line-height:2.1}
+.qcm-word{font-size:40px}
+.cartes-text{font-size:26px}
+}
 </style>
 <div class="navbar">
         <button class="prof-btn" id="prof-btn"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width:20px;height:20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
@@ -106,7 +167,7 @@
   <div class="tour-scroll">
     <div class="hero">
       <div class="photo-slot">
-        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Baie_de_B%C3%A9jaia.jpg?width=1280" alt="Littoral de Béjaïa, Algérie" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Baie_de_B%C3%A9jaia.jpg?width=1280" alt="Littoral de Béjaïa, Algérie" loading="eager" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
         <div class="photo-fallback"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M3 18l6-9 4 5 2-3 6 7H3z" fill="#fff" fill-opacity="0.9"/><circle cx="7" cy="7" r="2" fill="#fff" fill-opacity="0.9"/></svg><span>Littoral de Béjaïa</span></div><span class="photo-credit">Fahim.moussaoui — CC BY-SA 4.0 — Wikimedia Commons</span>
       </div>
       <div class="hero-overlay"></div>
@@ -476,7 +537,7 @@ var HOTELS=[
 var ACTIVITIES=[
 {id:'a1',type:'activity',city:'Alger',budget:1,name:'Balade dans la Casbah',desc:'Visite guidée des ruelles historiques et des maisons ottomanes.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Alger-Place-des-Martyrs-Casbah.jpg?width=960',credit:'Ludovic Courtès \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Casbah, Alger',hours:'Matinée recommandée',phone:'',darija:{d:'Win kayen tri9?',f:'Où est le chemin ?'}},
 {id:'a2',type:'activity',city:'Blida',budget:1,name:'Randonnée à Chréa',desc:'Sentiers de montagne dans le parc national de Chréa, vue sur la Mitidja.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Chr%C3%A9a%2CBlida_Algeria.jpg?width=960',credit:'Hichem ldk \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Parc national de Chréa',hours:'Journée',phone:'',darija:{d:'B3id wela 9rib?',f:'C\u2019est loin ou proche ?'}},
-{id:'a3',type:'activity',city:'Tlemcen',budget:1,name:'Marché artisanal',desc:'Marché traditionnel pour la maroquinerie et les tapis de Tlemcen.',photo:'images/activities/marche-tlemcen.webp',addr:'Médina, Tlemcen',hours:'9h\u201318h',phone:'',darija:{d:'Chhal hadhi?',f:'Combien ça coûte, ceci ?'}},
+{id:'a3',type:'activity',city:'Tlemcen',budget:1,name:'Marché artisanal',desc:'Marché traditionnel pour la maroquinerie et les tapis de Tlemcen.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Lampes_traditionnelles_alg%C3%A9rien_%28de_tlemcen%29.jpg?width=960',credit:'Ayoub meghebbar \u2014 CC BY-SA 3.0 \u2014 Wikimedia Commons',addr:'Médina, Tlemcen',hours:'9h\u201318h',phone:'',darija:{d:'Chhal hadhi?',f:'Combien ça coûte, ceci ?'}},
 {id:'a4',type:'activity',city:'Djanet',budget:3,name:'Bivouac dans les dunes',desc:'Nuit sous les étoiles dans le désert, avec guide local et méchoui traditionnel.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Dunes_at_Tassili_n%27Ajjer.jpg?width=960',credit:'Dagelf \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Erg Admer, Djanet',hours:'Circuit de 1 à 3 jours',phone:'',darija:{d:'Rani ferhan bezzaf',f:'Je suis très heureux'}}
 ];
 var DESTINATIONS=[
@@ -508,7 +569,7 @@ function toggleFav(id,btn){var f=getFavs();var i=f.indexOf(id);if(i===-1){f.push
 /* ===== Image helper (lazy, WebP, relative path, fallback) ===== */
 function photoSlot(photoPath,alt,fallbackIcon,creditLabel){
   var credit=creditLabel?'<span class="photo-credit">'+creditLabel+'</span>':'';
-  return '<div class="photo-slot"><img src="'+photoPath+'" alt="'+alt.replace(/"/g,'&quot;')+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="photo-fallback">'+ICONS[fallbackIcon||'mountain']+'<span>'+alt+'</span></div>'+credit+'</div>';
+  return '<div class="photo-slot"><img src="'+photoPath+'" alt="'+alt.replace(/"/g,'&quot;')+'" loading="eager" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="photo-fallback">'+ICONS[fallbackIcon||'mountain']+'<span>'+alt+'</span></div>'+credit+'</div>';
 }
 var BUDGET_LABEL={1:'€',2:'€€',3:'€€€'};
 
