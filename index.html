@@ -1,22 +1,154 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RYM Darija</title>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}html{background:linear-gradient(135deg,#f0f7f2,#fff);min-height:100vh}body{font-family:'Fredoka',sans-serif;background:0;color:#1a1a1a;display:flex;flex-direction:column;min-height:100vh}body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;opacity:0.12;background-image:linear-gradient(45deg,#1a5c2a 25%,transparent 25%),linear-gradient(-45deg,#1a5c2a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a5c2a 75%),linear-gradient(-45deg,transparent 75%,#1a5c2a 75%);background-size:40px 40px;pointer-events:none;z-index:-1}.navbar{background:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;border-bottom:2px solid #2d8a4e}.prof-btn{width:36px;height:36px;background:linear-gradient(135deg,#2d8a4e,#1a5c2a);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}.logo{font-family:'Baloo 2';font-size:24px;font-weight:800;color:#2d8a4e;flex:1;text-align:center}.logo-ar{font-family:'Baloo 2';font-size:13px;color:#2d8a4e;font-weight:700}.flag-btn{background:0;border:0;font-size:24px;cursor:pointer}.content-wrapper{flex:1;overflow-y:auto;padding-bottom:80px}.grid-container{padding:12px;max-width:600px;margin:0 auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:480px){.grid{grid-template-columns:1fr 1fr 1fr}}.course-card{background:#fff;border:2px solid #2d8a4e;border-radius:14px;padding:12px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;transition:all 0.2s}.course-card:hover{background:#f0f7f2;transform:scale(1.05)}.course-emoji{font-size:42px;margin-bottom:8px}.course-name{font-size:14px;font-weight:700;color:#2d8a4e;line-height:1.3;font-family:'Baloo 2'}.detail-header{background:#fff;padding:12px;border-bottom:2px solid #2d8a4e;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}.back-btn{background:0;border:0;font-size:18px;cursor:pointer;color:#2d8a4e}.detail-content{padding:24px 16px}.tabs{display:flex;gap:8px;padding:10px 0;overflow-x:auto;margin-bottom:16px;flex-wrap:wrap;justify-content:center}.tab{background:#fff;border:2px solid #2d8a4e;cursor:pointer;font-family:'Baloo 2';font-size:15px;font-weight:700;color:#2d8a4e;white-space:nowrap;padding:10px 18px;border-radius:24px;transition:all 0.2s}.tab.active{background:#2d8a4e;color:#fff}.content{display:none}.content.active{display:block}.cours-title{font-family:'Baloo 2';font-size:32px;font-weight:900;color:#fff;margin-bottom:32px;text-align:center;padding:24px;background:linear-gradient(135deg,#2d8a4e,#1a5c2a);border-radius:14px;border:3px solid #2d8a4e;box-shadow:0 4px 12px rgba(45,138,78,0.2)}.cours-section{background:#fff;border:3px solid #2d8a4e;border-radius:14px;padding:24px;margin-bottom:28px;box-shadow:0 2px 8px rgba(45,138,78,0.1)}.cours-section-title{font-family:'Baloo 2';font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2d8a4e,#1a5c2a);margin:-24px -24px 16px -24px;padding:16px 24px;border-radius:11px 11px 0 0}.cours-content{font-size:18px;line-height:2.4;color:#333;letter-spacing:0.3px;font-family:'Baloo 2';font-weight:500}.cartes-card{background:#fff;border:3px solid #2d8a4e;border-radius:20px;padding:24px;margin-bottom:14px;cursor:pointer;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(45,138,78,0.12)}.cartes-text{font-family:'Baloo 2';font-size:32px;font-weight:800;color:#2d8a4e}.qcm-box{background:#fff;border:3px solid #2d8a4e;border-radius:14px;padding:24px;margin-bottom:16px;text-align:center}.qcm-word{font-family:'Baloo 2';font-size:48px;color:#2d8a4e;font-weight:800;margin:24px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0}.option-btn{padding:18px;background:#fff;border:3px solid #2d8a4e;border-radius:18px;cursor:pointer;font-size:17px;font-weight:700;color:#2d8a4e;transition:all 0.2s;font-family:'Baloo 2';box-shadow:0 3px 8px rgba(45,138,78,0.12)}.option-btn:hover{background:#f0f7f2}.option-btn.correct{background:#2d8a4e;color:#fff}.option-btn.wrong{background:#ffebee;border-color:#d32f2f}.next-btn{width:100%;padding:12px;background:#2d8a4e;color:#fff;border:0;border-radius:10px;cursor:pointer;font-weight:600;display:none;font-size:13px;margin-top:20px}.bubble{display:inline-block;background:#fff;border:3px solid #2d8a4e;border-radius:26px;padding:14px 24px;margin:8px 6px;cursor:pointer;font-size:19px;font-weight:700;color:#2d8a4e;transition:all 0.2s;font-family:'Baloo 2';box-shadow:0 3px 8px rgba(45,138,78,0.15)}.bubble:hover{background:#f0f7f2;transform:scale(1.08)}.bubble.used{opacity:0.3;pointer-events:none}.phrase-question{text-align:center;margin-bottom:24px;padding:16px;background:#2d8a4e;border-radius:12px}.phrase-question-text{font-family:'Baloo 2';font-size:26px;color:#fff;font-weight:700}.phrase-selected{text-align:center;min-height:60px;margin-bottom:24px;padding:16px;background:#fff;border:3px dashed #2d8a4e;border-radius:12px;font-family:'Baloo 2';font-size:18px;color:#2d8a4e;font-weight:700;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}.phrase-selected-word{background:#2d8a4e;color:#fff;padding:8px 14px;border-radius:16px;margin:4px;font-size:15px}.phrase-bubbles{text-align:center;margin-bottom:24px;padding:16px;background:#f9f9f9;border-radius:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.phrase-btn{width:100%;padding:16px;background:#2d8a4e;color:#fff;border:0;border-radius:18px;cursor:pointer;font-weight:700;margin-bottom:10px;font-size:18px;font-family:'Baloo 2'}.ia-input{width:100%;padding:10px;border:2px solid #2d8a4e;border-radius:8px;margin-bottom:10px;font-size:13px;font-family:'Baloo 2'}.ia-btn{width:100%;padding:10px;background:#2d8a4e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600;margin-bottom:10px;font-size:12px}.ia-feedback{background:#f0f7f2;border:2px solid #2d8a4e;border-radius:8px;padding:12px;margin-top:16px;font-size:12px}.bottom-buttons{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #2d8a4e;padding:6px;display:flex;gap:6px;z-index:100}.bottom-btn{flex:1;padding:10px;background:#2d8a4e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600;font-size:11px}.prof-card{background:linear-gradient(135deg,#2d8a4e,#1a5c2a);color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;text-align:center}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat-box{background:#f0f7f2;padding:12px;border-radius:8px;text-align:center}.stat-val{font-size:24px;font-weight:700;color:#2d8a4e}
-    </style>
-</head>
-<body>
-    <div class="navbar">
+<title>RYM — Algérie Tourisme &amp; Darija</title>
+<meta name="claude:search" content="Prototype de RYM, plateforme touristique sur l'Algérie (type Tripadvisor) avec module d'apprentissage de la darija intégré. Accueil touristique avec destinations, restaurants et activités, navigation par onglets Accueil/Explorer/Darija/Favoris/Profil, et application complète de darija algérienne (10 cours, cartes, QCM, phrases, tuteur IA).">
+<style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Fredoka',sans-serif;background:linear-gradient(135deg,#f0f7f2,#fff);color:#1a1a1a;display:flex;flex-direction:column;min-height:100vh;color-scheme:light}body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;opacity:0.12;background-image:linear-gradient(45deg,#1a5c2a 25%,transparent 25%),linear-gradient(-45deg,#1a5c2a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a5c2a 75%),linear-gradient(-45deg,transparent 75%,#1a5c2a 75%);background-size:40px 40px;pointer-events:none;z-index:-1}.navbar{background:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;border-bottom:2px solid #2d8a4e}.prof-btn{width:36px;height:36px;background:linear-gradient(135deg,#2d8a4e,#1a5c2a);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}.logo{font-family:'Baloo 2';font-size:24px;font-weight:800;color:#2d8a4e;flex:1;text-align:center}.logo-ar{font-family:'Baloo 2';font-size:13px;color:#2d8a4e;font-weight:700}.flag-btn{background:0;border:0;font-size:24px;cursor:pointer}.content-wrapper{flex:1;overflow-y:auto;padding-bottom:80px}.grid-container{padding:12px;max-width:600px;margin:0 auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:480px){.grid{grid-template-columns:1fr 1fr 1fr}}.course-card{background:#fff;border:2px solid #2d8a4e;border-radius:14px;padding:12px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;transition:all 0.2s}.course-card:hover{background:#f0f7f2;transform:scale(1.05)}.course-emoji{font-size:42px;margin-bottom:8px}.course-name{font-size:14px;font-weight:700;color:#2d8a4e;line-height:1.3;font-family:'Baloo 2'}.detail-header{background:#fff;padding:12px;border-bottom:2px solid #2d8a4e;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}.back-btn{background:0;border:0;font-size:18px;cursor:pointer;color:#2d8a4e}.detail-content{padding:24px 16px}.tabs{display:flex;gap:8px;padding:10px 0;overflow-x:auto;margin-bottom:16px;flex-wrap:wrap;justify-content:center}.tab{background:#fff;border:2px solid #2d8a4e;cursor:pointer;font-family:'Baloo 2';font-size:15px;font-weight:700;color:#2d8a4e;white-space:nowrap;padding:10px 18px;border-radius:24px;transition:all 0.2s}.tab.active{background:#2d8a4e;color:#fff}.content{display:none}.content.active{display:block}.cours-title{font-family:'Baloo 2';font-size:32px;font-weight:900;color:#fff;margin-bottom:32px;text-align:center;padding:24px;background:linear-gradient(135deg,#2d8a4e,#1a5c2a);border-radius:14px;border:3px solid #2d8a4e;box-shadow:0 4px 12px rgba(45,138,78,0.2)}.cours-section{background:#fff;border:3px solid #2d8a4e;border-radius:14px;padding:24px;margin-bottom:28px;box-shadow:0 2px 8px rgba(45,138,78,0.1)}.cours-section-title{font-family:'Baloo 2';font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2d8a4e,#1a5c2a);margin:-24px -24px 16px -24px;padding:16px 24px;border-radius:11px 11px 0 0}.cours-content{font-size:18px;line-height:2.4;color:#333;letter-spacing:0.3px;font-family:'Baloo 2';font-weight:500}.cartes-card{background:#fff;border:3px solid #2d8a4e;border-radius:20px;padding:24px;margin-bottom:14px;cursor:pointer;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(45,138,78,0.12)}.cartes-text{font-family:'Baloo 2';font-size:32px;font-weight:800;color:#2d8a4e}.qcm-box{background:#fff;border:3px solid #2d8a4e;border-radius:14px;padding:24px;margin-bottom:16px;text-align:center}.qcm-word{font-family:'Baloo 2';font-size:48px;color:#2d8a4e;font-weight:800;margin:24px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0}.option-btn{padding:18px;background:#fff;border:3px solid #2d8a4e;border-radius:18px;cursor:pointer;font-size:17px;font-weight:700;color:#2d8a4e;transition:all 0.2s;font-family:'Baloo 2';box-shadow:0 3px 8px rgba(45,138,78,0.12)}.option-btn:hover{background:#f0f7f2}.option-btn.correct{background:#2d8a4e;color:#fff}.option-btn.wrong{background:#ffebee;border-color:#d32f2f}.next-btn{width:100%;padding:12px;background:#2d8a4e;color:#fff;border:0;border-radius:10px;cursor:pointer;font-weight:600;display:none;font-size:13px;margin-top:20px}.bubble{display:inline-block;background:#fff;border:3px solid #2d8a4e;border-radius:26px;padding:14px 24px;margin:8px 6px;cursor:pointer;font-size:19px;font-weight:700;color:#2d8a4e;transition:all 0.2s;font-family:'Baloo 2';box-shadow:0 3px 8px rgba(45,138,78,0.15)}.bubble:hover{background:#f0f7f2;transform:scale(1.08)}.bubble.used{opacity:0.3;pointer-events:none}.phrase-question{text-align:center;margin-bottom:24px;padding:16px;background:#2d8a4e;border-radius:12px}.phrase-question-text{font-family:'Baloo 2';font-size:26px;color:#fff;font-weight:700}.phrase-selected{text-align:center;min-height:60px;margin-bottom:24px;padding:16px;background:#fff;border:3px dashed #2d8a4e;border-radius:12px;font-family:'Baloo 2';font-size:18px;color:#2d8a4e;font-weight:700;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}.phrase-selected-word{background:#2d8a4e;color:#fff;padding:8px 14px;border-radius:16px;margin:4px;font-size:15px}.phrase-bubbles{text-align:center;margin-bottom:24px;padding:16px;background:#f9f9f9;border-radius:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.phrase-btn{width:100%;padding:16px;background:#2d8a4e;color:#fff;border:0;border-radius:18px;cursor:pointer;font-weight:700;margin-bottom:10px;font-size:18px;font-family:'Baloo 2'}.ia-input{width:100%;padding:10px;border:2px solid #2d8a4e;border-radius:8px;margin-bottom:10px;font-size:13px;font-family:'Baloo 2'}.ia-btn{width:100%;padding:10px;background:#2d8a4e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600;margin-bottom:10px;font-size:12px}.ia-feedback{background:#f0f7f2;border:2px solid #2d8a4e;border-radius:8px;padding:12px;margin-top:16px;font-size:12px}.bottom-buttons{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #2d8a4e;padding:6px;display:flex;gap:6px;z-index:100}.bottom-btn{flex:1;padding:10px;background:#2d8a4e;color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600;font-size:11px}.prof-card{background:linear-gradient(135deg,#2d8a4e,#1a5c2a);color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;text-align:center}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat-box{background:#f0f7f2;padding:12px;border-radius:8px;text-align:center}.stat-val{font-size:24px;font-weight:700;color:#2d8a4e}
+    
+.view{display:none}
+.view.active{display:flex;flex-direction:column;flex:1}
+.global-nav{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#fff;border-top:2px solid #2d8a4e;display:flex;padding:6px 4px;box-shadow:0 -2px 8px rgba(0,0,0,0.05)}
+.nav-btn{flex:1;background:0;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;cursor:pointer;color:#8aa391;font-family:'Baloo 2',cursive;font-weight:700;font-size:10.5px}
+.nav-btn .nav-ic{font-size:18px;line-height:1}
+.nav-btn.active{color:#2d8a4e}
+.tour-scroll{padding-bottom:84px;overflow-y:auto;flex:1}
+.hero{position:relative;margin:12px;border-radius:20px;overflow:hidden;aspect-ratio:4/3;max-height:340px;background:linear-gradient(160deg,#bcd9c8,#6fa988 55%,#2d6a46)}
+.hero-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#eef6f0;font-size:12px;font-weight:600;text-align:center;padding:12px}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(26,46,30,0.88) 0%,rgba(26,46,30,0.25) 55%,rgba(26,46,30,0) 78%)}
+.hero-text{position:absolute;left:0;right:0;bottom:0;padding:18px}
+.hero-eyebrow{display:inline-block;color:#c9e6d3;font-weight:700;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;margin-bottom:6px;font-family:'Baloo 2',cursive}
+.hero-title{margin:0 0 6px 0;font-family:'Baloo 2',cursive;font-weight:700;font-size:22px;line-height:1.2;color:#fff}
+.hero-sub{margin:0;font-size:13px;color:#e4f0e8;font-weight:500}
+.search-bar{margin:0 12px 16px 12px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9e8dd;border-radius:999px;padding:12px 16px;box-shadow:0 2px 8px rgba(45,138,78,0.08)}
+.search-bar input{border:0;outline:0;background:0;font-family:'Fredoka',sans-serif;font-size:13px;color:#1a1a1a;width:100%}
+.sec-title{font-family:'Baloo 2',cursive;font-weight:700;font-size:17px;color:#1a5c2a;margin:4px 12px 10px 12px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 12px 20px 12px}
+.cat-tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid #d9e8dd;border-radius:14px;padding:14px 6px;cursor:pointer;color:#1a1a1a}
+.cat-tile .cat-ic{width:30px;height:30px;border-radius:9px;background:#e7f4ea;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:14px;color:#2d8a4e}
+.cat-tile span{font-size:11px;font-weight:700;text-align:center}
+.dest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 20px 12px}
+.dest-card{border-radius:16px;overflow:hidden;background:#fff;border:1px solid #d9e8dd;cursor:pointer}
+.dest-ph{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.9);font-size:10.5px;font-weight:600;text-align:center;padding:6px}
+.dest-info{padding:8px 10px 10px 10px}
+.dest-info .dn{font-weight:700;font-size:13px}
+.dest-info .dt{font-size:11px;color:#5f7a66;margin-top:1px}
+.rest-scroll{display:flex;gap:10px;overflow-x:auto;margin:0 0 20px 0;padding:0 12px 6px 12px}
+.rest-card{flex:0 0 auto;width:190px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid #d9e8dd}
+.rest-ph{width:100%;height:100px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.9);font-size:10.5px;font-weight:600;text-align:center;padding:6px}
+.rest-body{padding:10px}
+.rest-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:#2d8a4e;background:#e7f4ea;border-radius:999px;padding:2px 8px;margin-bottom:5px}
+.rest-name{font-weight:700;font-size:12.5px;margin-bottom:1px}
+.rest-city{font-size:11px;color:#5f7a66;margin-bottom:6px}
+.rest-phrase{background:#f4f8f4;border-radius:8px;padding:6px 8px;font-size:10.5px;color:#2b4a35;line-height:1.35}
+.demo-tag{font-size:10px;color:#8a9b90;font-weight:700;margin-left:6px}
+.cta-darija{display:flex;align-items:center;gap:14px;background:#e7f4ea;border:1px solid #cce6d4;border-radius:18px;padding:16px;margin:4px 12px 20px 12px;cursor:pointer;color:#1a1a1a}
+.cta-ic{width:44px;height:44px;border-radius:12px;background:#2d8a4e;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:17px;color:#fff;flex-shrink:0}
+.cta-t{font-family:'Baloo 2',cursive;font-weight:700;font-size:14.5px;color:#1a5c2a;margin-bottom:2px}
+.cta-s{font-size:11.5px;color:#4a6652;margin-bottom:5px}
+.cta-link{font-size:12px;font-weight:700;color:#2d8a4e}
+.empty-state{text-align:center;padding:60px 24px;color:#7a9382}
+.empty-state .ei{font-size:42px;margin-bottom:12px}
+.data-buttons{display:flex;gap:6px;margin-top:18px}
+.data-buttons .bottom-btn{font-size:11px}
+
+.photo-slot{position:relative;width:100%;height:100%;overflow:hidden;background:#dbe8de}
+.photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:linear-gradient(160deg,#bcd9c8,#5f8f73);color:#eef6f0;text-align:center;padding:8px}
+.photo-fallback svg{opacity:0.9}
+.photo-fallback span{font-size:10px;font-weight:700;line-height:1.3}
+.photo-credit{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,0.45);color:#fff;font-size:8.5px;padding:2px 6px;border-radius:999px;font-weight:600}
+.cat-ic svg{width:17px;height:17px}
+.fav-heart{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.92);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+.fav-heart svg{width:16px;height:16px}
+.fav-heart.active svg path{fill:#d32f2f;stroke:#d32f2f}
+.card-rel{position:relative}
+.search-results{margin:-8px 12px 16px 12px;background:#fff;border:1px solid #d9e8dd;border-radius:16px;overflow:hidden;display:none;box-shadow:0 4px 14px rgba(0,0,0,0.08)}
+.search-results.show{display:block}
+.sr-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f5f1}
+.sr-item:last-child{border-bottom:0}
+.sr-item:hover{background:#f4f8f4}
+.sr-type{font-size:9px;font-weight:700;text-transform:uppercase;color:#2d8a4e;background:#e7f4ea;border-radius:999px;padding:2px 7px;flex-shrink:0}
+.sr-name{font-size:13px;font-weight:700;flex:1;min-width:0}
+.sr-city{font-size:11px;color:#5f7a66;flex-shrink:0}
+.sr-empty{padding:16px;text-align:center;font-size:12px;color:#8a9b90}
+.filter-bar{display:flex;gap:8px;margin:0 12px 14px 12px;flex-wrap:wrap}
+.filter-bar select{flex:1;min-width:100px;border:1px solid #d9e8dd;border-radius:10px;padding:9px 10px;font-family:'Fredoka',sans-serif;font-size:12.5px;color:#1a1a1a;background:#fff}
+.listing-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 20px 12px}
+.listing-empty{grid-column:1/-1;text-align:center;padding:30px 10px;color:#8a9b90;font-size:13px}
+.sheet-hero{position:relative;width:100%;aspect-ratio:16/10;max-height:280px}
+.sheet-back{position:absolute;top:12px;left:12px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.92);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+.sheet-body{padding:16px}
+.sheet-title{font-family:'Baloo 2',cursive;font-weight:800;font-size:22px;color:#1a5c2a;margin-bottom:2px}
+.sheet-sub{font-size:13px;color:#5f7a66;margin-bottom:16px}
+.sheet-block{margin-bottom:20px}
+.sheet-block-title{font-family:'Baloo 2',cursive;font-weight:700;font-size:14.5px;color:#1a5c2a;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sheet-text{font-size:13.5px;line-height:1.7;color:#333}
+.sheet-chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.sheet-chip{background:#f4f8f4;border:1px solid #e3ece4;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:#1a5c2a}
+.sheet-mini-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d9e8dd;border-radius:14px;padding:8px;margin-bottom:8px;cursor:pointer}
+.sheet-mini-ph{width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.sheet-mini-name{font-weight:700;font-size:13px}
+.sheet-mini-sub{font-size:11px;color:#5f7a66}
+.sheet-phrase-list{display:flex;flex-direction:column;gap:8px}
+.sheet-phrase{background:#f4f8f4;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#2b4a35}
+.sheet-info-row{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#333;margin-bottom:8px}
+.sheet-info-row svg{flex-shrink:0;margin-top:1px}
+.sheet-cta-row{display:flex;gap:10px;margin-top:4px}
+.sheet-fav-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid #2d8a4e;background:#fff;color:#2d8a4e;border-radius:999px;padding:11px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Baloo 2',cursive}
+.sheet-fav-btn.active{background:#2d8a4e;color:#fff}
+.budget-badge{position:absolute;top:8px;left:8px;z-index:2;background:rgba(26,46,30,0.75);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px}
+</style>
+<div class="navbar">
         <button class="prof-btn" id="prof-btn"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width:20px;height:20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
         <div style="flex:1;text-align:center;"><div class="logo">RYM</div><div class="logo-ar">رَيْم</div></div>
         <button class="flag-btn" id="flag-btn">🇩🇿</button>
     </div>
-    
-    <div class="content-wrapper">
+
+<div id="view-accueil" class="view active">
+  <div class="tour-scroll">
+    <div class="hero">
+      <div class="photo-slot">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Baie_de_B%C3%A9jaia.jpg?width=1280" alt="Littoral de Béjaïa, Algérie" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="photo-fallback"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M3 18l6-9 4 5 2-3 6 7H3z" fill="#fff" fill-opacity="0.9"/><circle cx="7" cy="7" r="2" fill="#fff" fill-opacity="0.9"/></svg><span>Littoral de Béjaïa</span></div><span class="photo-credit">Fahim.moussaoui — CC BY-SA 4.0 — Wikimedia Commons</span>
+      </div>
+      <div class="hero-overlay"></div>
+      <div class="hero-text">
+        <span class="hero-eyebrow">Marhba bikoum</span>
+        <h1 class="hero-title">L'Algérie se découvre,<br>se parle et se vit.</h1>
+        <p class="hero-sub">Votre prochaine aventure commence ici.</p>
+      </div>
+    </div>
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7" stroke="#2d8a4e" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#2d8a4e" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Une ville, un restaurant, une activité…" oninput="doSearch(this.value)">
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div class="sec-title">Destinations incontournables</div>
+    <div class="dest-grid" id="dest-grid"></div>
+    <div class="sec-title">Restaurants &amp; hébergements <span class="demo-tag">Démo</span></div>
+    <div class="rest-scroll" id="rest-scroll"></div>
+    <div class="sec-title">Lieux et activités à découvrir</div>
+    <div class="rest-scroll" id="act-scroll"></div>
+    <div class="cta-darija" id="cta-darija">
+      <div class="cta-ic">D</div>
+      <div>
+        <div class="cta-t">Apprenez à parler algérien</div>
+        <div class="cta-s">10 modules pour apprendre la darija.</div>
+        <span class="cta-link">Continuer mon apprentissage &rarr;</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-explorer" class="view">
+  <div class="tour-scroll">
+    <div class="sec-title" style="margin-top:16px;">Explorer par catégorie</div>
+    <div class="cat-grid" id="cat-grid-2"></div>
+    <div class="sec-title">Toutes les destinations</div>
+    <div class="dest-grid" id="dest-grid-2"></div>
+  </div>
+</div>
+<div id="view-darija" class="view">
+<div class="content-wrapper">
         <div id="home" style="display:block;">
             <div class="grid-container">
                 <div class="grid" id="grid"></div>
@@ -60,17 +192,38 @@
                         <div style="font-size:11px;color:#666;">🔥 Streak</div>
                     </div>
                 </div>
+                <div class="data-buttons"><button class="bottom-btn" style="background:#4caf72;" id="btn-load">📥 Load</button>
+        <button class="bottom-btn" style="background:#999;" id="btn-install">⬇️ Install</button>
+        <button class="bottom-btn" id="btn-save">💾 Save</button></div>
             </div>
         </div>
     </div>
-
-    <div class="bottom-buttons">
-        <button class="bottom-btn" style="background:#4caf72;" id="btn-load">📥 Load</button>
-        <button class="bottom-btn" style="background:#999;" id="btn-install">⬇️ Install</button>
-        <button class="bottom-btn" id="btn-save">💾 Save</button>
+</div>
+<div id="view-listing" class="view">
+  <div class="tour-scroll" id="listing-scroll"></div>
+</div>
+<div id="view-sheet" class="view">
+  <div class="tour-scroll" id="sheet-scroll"></div>
+</div>
+<div id="view-favoris" class="view">
+  <div class="tour-scroll">
+    <div class="empty-state">
+      <div class="ei">&#9825;</div>
+      <p style="font-family:'Baloo 2',cursive;font-weight:700;font-size:16px;color:#1a5c2a;margin-bottom:6px;">Pas encore de favoris</p>
+      <p style="font-size:13px;">Explore l'Algérie et appuie sur &#9825; pour enregistrer tes coups de c&#339;ur ici.</p>
     </div>
+  </div>
+</div>
 
-    <script>
+<div class="global-nav">
+  <button class="nav-btn active" id="nav-accueil" onclick="switchView('accueil')"><span class="nav-ic">&#8962;</span><span>Accueil</span></button>
+  <button class="nav-btn" id="nav-explorer" onclick="switchView('explorer')"><span class="nav-ic">&#129517;</span><span>Explorer</span></button>
+  <button class="nav-btn" id="nav-darija" onclick="switchView('darija')"><span class="nav-ic">D</span><span>Darija</span></button>
+  <button class="nav-btn" id="nav-favoris" onclick="switchView('favoris')"><span class="nav-ic">&#9825;</span><span>Favoris</span></button>
+  <button class="nav-btn" id="nav-profil" onclick="openProfileGlobal()"><span class="nav-ic">&#9675;</span><span>Profil</span></button>
+</div>
+
+<script>
 var C1="<div class='cours-title'>CONVERSATION QUOTIDIENNE</div><div class='cours-section'><div class='cours-section-title'>SECTION 1 - Salutations Base</div><div class='cours-content'>Saha (salut)<br>Wesh rak / Wesh kho (comment vas-tu)<br>Labas (ca va bien)<br>Labas hamdoulah (ca va bien grace a dieu)<br>Wesh kayan / Kéch jdid (quoi de neuf)<br>Kifach rak / Kifach raki (comment tu vas)<br>Salam alikum (bonjour)<br>Alaykoum assalam (que la paix soit sur toi)<br>Saha sahbi / Saha Hbibi / Wech kho / Saha chriki (salut mon ami)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 2 - Questions Basiques</div><div class='cours-content'>Win rak (ou es-tu)<br>Wéch rak dir (qu est-ce que tu fais)<br>Wach kayen (qu est-ce qu il y a)<br>Win troh (ou vas-tu)<br>Chkoun (qui)<br>Wéch (quoi / qu est-ce qu il y a)<br>3lach (pourquoi)<br>Kifach (comment / pardon)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 3 - Localisation</div><div class='cours-content'>Rani fédar (je suis a la maison)<br>Rani fél khedma (je suis au travail)<br>Rani fel souk / so9 (je suis au marche)<br>Rani fel médrassa / madrassa / mside (je suis a l ecole)<br>Rani fel 9ahwa (je suis au cafe)<br>Rani jay (j arrive)<br>Rani rayéh / Ani rayéh (je vais / j y vais)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 4 - Actions Quotidiennes</div><div class='cours-content'>Néqra / Né9ra (j etudie)<br>Nékhdem (je travaille)<br>Nakoul (je mange)<br>Néchreb (je bois)<br>Nrouh / Rayéh (je vais)<br>Néqelleb / Nhawés (je cherche)<br>N3ayet (j appelle)<br>Nhawés (je me balade)<br>Nadhrab doura (je fais un tour)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 5 - Temps et Moments</div><div class='cours-content'>Dhork (maintenant)<br>Ghodwa (demain)<br>Baréh (hier)<br>Sbah (matin)<br>Lila (nuit)<br>La3chiya (l apres-midi)<br>Zman (temps)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 6 - Expressions Essentielles</div><div class='cours-content'>Makach / Makanche (il n y a rien)<br>Walou (rien)<br>Allah ghaleb (on n y peut rien)<br>Balak (attention)<br>Tfahamna (d accord)<br>Khlas (fini)<br>Baraka / Habéss (ca suffit)<br>Hak / Chouf (voila)<br>Chéd / Ahkéme (tiens)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 7 - Politesse et Respect</div><div class='cours-content'>T3ich (s il te plait)<br>Chokrane (merci)<br>Bla mzya (avec plaisir)<br>Salam (bonjour)<br>Sabah el khir (bon matin / bonjour)<br>Masaa el khir (bonsoir)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 8 - Nombres Base</div><div class='cours-content'>Wahéd (un)<br>Zouj (deux)<br>Thlatha (trois)<br>Arba3a / Rab3a (quatre)<br>Khamsa (cinq)<br>Sétta (six)<br>Séb3a (sept)<br>Thmanya (huit)<br>Tiss3a / Téss3a (neuf)<br>3achara / 3achra (dix)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 9 - Dialogue Complet</div><div class='cours-content'>-Wesh rak kho?<br>-Labas hamdoulah wesh kayen?<br>-Walou rani dhork.<br>-Wesh rak dir?<br>-Rani nékhdem.<br>-Saha, bsahtek kho.</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 10 - A RETENIR</div><div class='cours-content'>Rani + lieu = je suis + lieu<br>Wesh + action = fais-tu action?<br>Win = ou<br>Dhork = maintenant<br>Ghodwa = demain<br>Tfahamna = d accord / c est bon</div></div>";
 var C2="<div class='cours-title'>FAMILLE ET RELATIONS</div><div class='cours-section'><div class='cours-section-title'>SECTION 1 - Parents Directs</div><div class='cours-content'>Yemma (mere)<br>Baba (pere)<br>Khouya (frere)<br>Khti (soeur)<br>Wéld (fils)<br>Bént (fille)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 2 - Grands-Parents</div><div class='cours-content'>Jeddi (grand-pere)<br>Jedda / Mani (grand-mere)<br>Jdoud (grands-parents)<br>3ammi (oncle paternel)<br>3amti (tante paternelle)<br>Khalti (tante maternelle)<br>Khali (oncle maternel)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 3 - Famille Etendue</div><div class='cours-content'>Weld 3ammi (cousin)<br>Bent 3ammi (cousine)<br>Rajel (homme / mari)<br>Mra (femme)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 4 - Possession Familiale</div><div class='cours-content'>3andi (j ai)<br>3andek (tu as)<br>3andou (il a)<br>3andha (elle a)<br>3andna (nous avons)<br>3andkoum (vous avez)<br>3andhom (ils ont)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 5 - Presentation</div><div class='cours-content'>Hada (ceci / celui-ci)<br>Hadi (celle-ci)<br>Hadouk (ceux-la)<br>Haddak (celui-la)<br>Haddik (celle-la)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 6 - Benedictions</div><div class='cours-content'>Rabbi yahfed (que dieu le protege)<br>Allah ykhalihom (que dieu les garde)<br>Inchallah (si dieu le veut)<br>lHémdoulah (grace a dieu / on remercie DIEU)<br>Khalliha 3la rabbi (laisse ca a DIEU)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 7 - Affection</div><div class='cours-content'>Habibi / Hbibi (mon amour)<br>Habibti / Hbibti (ma cherie)<br>Galbi / 9albi (mon coeur)<br>Rouhi (mon ame)<br>3aziz (cher)<br>Ghali (precieux)<br>M7boub (aime)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 8 - Relations Sociales</div><div class='cours-content'>Sahbi (mon ami)<br>Lkhawa (copains / freres)<br>Ma3rifa (connaissance)<br>Jar (voisin)<br>Jara (voisine)<br>Rafiq / Sahbi (compagnon)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 9 - Dialogue Familial</div><div class='cours-content'>-Wesh yemma?<br>-Labas habibti kifach rak?<br>-Rani labas el hamdo.<br>-Wesh baba?<br>-Rani fél khédma.<br>-Ah mlih rabbi issahél.<br>-Wesh khouya?<br>-Rani nqra lel imtihan ghodwa.</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 10 - A RETENIR</div><div class='cours-content'>Yemma / Baba = parents<br>Khouya / Khti = fratrie<br>Rabbi = DIEU<br>3andi = j ai<br>Benedictions = rahma / Arham</div></div>";
 var C3="<div class='cours-title'>MAISON ET VIE QUOTIDIENNE</div><div class='cours-section'><div class='cours-section-title'>SECTION 1 - Pieces de la Maison</div><div class='cours-content'>Dar (maison)<br>Bit / Chambray (chambre)<br>Kouzina (cuisine)<br>Salon (salon)<br>7ammam / Bit él ma (salle de bain)<br>Bit él Raha (toilette)<br>Balcon (balcon)<br>Stah (terrasse)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 2 - Objets et Mobilier</div><div class='cours-content'>Béb (porte)<br>Ta9a (fenetre)<br>Sore (mur)<br>Sarire / Srire (lit)<br>Tabla (table)<br>Koursi (chaise)<br>Bonq (canape)<br>El khzana (placard)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 3 - Electromenagers</div><div class='cours-content'>Tele (television)<br>Frijider (refrigerateur)<br>Forno (four)<br>Ghassala (machine a laver)<br>Lamba / Lampa (lampe)<br>Telephone / Él hatéf (telephone)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 4 - Actions Quotidiennes</div><div class='cours-content'>Nerguoud (dormir)<br>Éghsel (se laver)<br>Élbes (s habiller)<br>Nakoul (manger)<br>Néchreb (boire)<br>Néqra (etudier)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 5 - Activites du Matin</div><div class='cours-content'>Sbaht / Notht (je me reveille)<br>Néghsel wéjhi (je lave mon visage)<br>Néghsél snani (je me brosse les dents)<br>Nélbés (je m habille)<br>Naftar (je prends le petit dej)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 6 - Menage</div><div class='cours-content'>ÉKnés (balayer)<br>Més7 (essuyer)<br>Nratéb / Rétéb (ranger)<br>Nadhaf (nettoyer)<br>Ghsel léma3éne (laver les plats)<br>Khrej zbel (sortir les ordures)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 7 - Cuisine</div><div class='cours-content'>Couzina (cuisine)<br>Nwéjéd (preparer)<br>Tayéb / Itib (faire cuire)<br>É9li (faire frire)<br>Taqli (faire sauter)<br>9éta3 / Guéta3 (couper)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 8 - Demandes</div><div class='cours-content'>A3tini (donne-moi)<br>Jibli (apporte-moi)<br>Ékhroj (sors)<br>Édkhol (entre)<br>Jib (ramene)<br>Hawas (cherche)<br>Chéd / Hak / Ahkéme (prends)<br>Rattab (range)</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 9 - Dialogue Maison</div><div class='cours-content'>-Wesh dir fé dar?<br>-Rani né9ra / nékhdem.<br>-Jibli atay stp.<br>-Sah labas.<br>-Dar mlih braka.<br>-Ih rabbina yafik.</div></div><div class='cours-section'><div class='cours-section-title'>SECTION 10 - A RETENIR</div><div class='cours-content'>Dar = maison<br>Bit = chambre<br>Nerguoud = dormir<br>Nakoul = manger<br>ÉKnés = balayer</div></div>";
@@ -264,7 +417,7 @@ function openProfile(){document.getElementById('home').style.display='none';docu
 
 function closeProfile(){document.getElementById('profile-page').style.display='none';document.getElementById('home').style.display='block';}
 
-document.getElementById('prof-btn').onclick=openProfile;
+document.getElementById('prof-btn').onclick=openProfileGlobal;
 document.getElementById('back-btn').onclick=backHome;
 document.getElementById('back-btn2').onclick=closeProfile;
 document.getElementById('flag-btn').onclick=function(){alert('Algerie')};
@@ -277,6 +430,224 @@ function updateStreak(){var today=new Date().toDateString();var last=localStorag
 loadState();
 updateStreak();
 renderHome();
-    </script>
-</body>
-</html>
+    
+
+var ICONS={
+mountain:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M3 18l6-9 4 5 2-3 6 7H3z" fill="#fff" fill-opacity="0.9"/><circle cx="7" cy="7" r="2" fill="#fff" fill-opacity="0.9"/></svg>',
+restaurant:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V2"/><path d="M9 12v10"/><path d="M17 2c-1 2-1 4-1 6a2 2 0 0 0 2 2v12"/></svg>',
+hotel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20V6a1 1 0 0 1 1-1h3v10"/><path d="M2 20h20"/><path d="M6 15h14a2 2 0 0 1 2 2v3"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/></svg>',
+visit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>',
+activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 10h6l-1 6 8-10h-6z"/></svg>',
+darija:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+culture:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+heart:'<svg viewBox="0 0 24 24" fill="none" stroke="#2d8a4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+pin:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2d8a4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+clock:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2d8a4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+phone:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2d8a4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .7 3a2 2 0 0 1-.4 2.1L8 10.3a16 16 0 0 0 6 6l1.5-1.4a2 2 0 0 1 2.1-.4c1 .4 2 .6 3 .7a2 2 0 0 1 1.7 2.1z"/></svg>'
+};
+
+/* ===== Données (démo clairement identifiée — à remplacer par des données réelles / un back-end) ===== */
+var MONUMENTS=[
+{id:'m1',type:'monument',city:'Alger',name:'Casbah d\u2019Alger',desc:'Citadelle et médina historique classée au patrimoine mondial de l\u2019UNESCO, ruelles en escalier et maisons ottomanes.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Photo_de_la_Casbah_d%27Alger_en_Algerie.jpg?width=960',credit:'Farouk zouaoui \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Casbah, Alger',hours:'Accès libre (quartier)',phone:''},
+{id:'m2',type:'monument',city:'Alger',name:'Notre-Dame d\u2019Afrique',desc:'Basilique surplombant la baie d\u2019Alger, point de vue emblématique sur la ville.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Notre_Dame_d%27Afrique2.jpg?width=960',credit:'Chettouh Nabil \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Z\u2019ghara, Alger',hours:'8h\u201312h, 15h\u201318h',phone:''},
+{id:'m8',type:'monument',city:'Alger',name:'Mémorial du Martyr (Maqam Echahid)',desc:'Monument emblématique en forme de palmes dominant Alger, dédié aux martyrs de la guerre d\u2019indépendance.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Martyrs_Memorial._Algiers%2C_Algeria.jpg?width=960',credit:'Boumediene15 \u2014 CC BY-SA 3.0 \u2014 Wikimedia Commons',addr:'El Madania, Alger',hours:'Accès libre (extérieur)',phone:''},
+{id:'m9',type:'monument',city:'Alger',name:'Jardin d\u2019essai du Hamma',desc:'Jardin botanique historique datant du XIXe siècle, allées de palmiers et pavillons tropicaux.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Jardin_d%27essai%C3%A0_Alger.jpg?width=960',credit:'Asma.03 \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Hamma, Alger',hours:'8h\u201317h30',phone:''},
+{id:'m10',type:'monument',city:'Alger',name:'Mosquée Ketchaoua',desc:'Mosquée historique de la Casbah, à l\u2019architecture ottomane remarquable.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Ketchaoua.jpg?width=960',credit:'Rafikblh \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Casbah, Alger',hours:'Hors heures de prière',phone:''},
+{id:'m11',type:'monument',city:'Alger',name:'Palais des Raïs (Bastion 23)',desc:'Ensemble de palais ottomans restaurés en bord de mer, aujourd\u2019hui centre culturel.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Palais_des_Ra%C3%AFs_01.jpg?width=960',credit:'Bernard Gagnon \u2014 CC BY 4.0 \u2014 Wikimedia Commons',addr:'Bordj El Kiffan, Alger',hours:'9h\u201317h',phone:''},
+{id:'m12',type:'monument',city:'Alger',name:'Médersa Thaâlibiyya',desc:'École coranique historique de la Casbah, exemple d\u2019architecture traditionnelle algéroise.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/M%C3%A9dersa_Tha%C3%A2libiyya_04.jpg?width=960',credit:'Bernard Gagnon \u2014 CC BY 4.0 \u2014 Wikimedia Commons',addr:'Casbah, Alger',hours:'Accès limité',phone:''},
+{id:'m3',type:'monument',city:'Oran',name:'Fort de Santa Cruz',desc:'Fort espagnol du XVIIe siècle dominant la ville, accessible en téléphérique.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Fort_Santa_Cruz%2C_Oran_2013.jpg?width=960',credit:'Dairi & A. Ferhane \u2014 CC BY-SA 3.0 \u2014 Wikimedia Commons',addr:'Mont Murdjajo, Oran',hours:'9h\u201317h',phone:''},
+{id:'m4',type:'monument',city:'Constantine',name:'Pont Sidi M\u2019Cid',desc:'Pont suspendu emblématique au-dessus des gorges du Rhumel, symbole de la ville des ponts.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Pont_de_Sidi_M%27Cid_01.jpg?width=960',credit:'Bernard Gagnon \u2014 CC BY 4.0 \u2014 Wikimedia Commons',addr:'Gorges du Rhumel, Constantine',hours:'Accès libre',phone:''},
+{id:'m5',type:'monument',city:'Béjaïa',name:'Fort Gouraya',desc:'Citadelle dominant la baie de Béjaïa, vue panoramique sur la Méditerranée.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Fort_Yemma_Gouraya_%28B%C3%A9ja%C3%AFa%29.jpg?width=960',credit:'Indif \u2014 CC BY-SA 3.0 \u2014 Wikimedia Commons',addr:'Parc national de Gouraya, Béjaïa',hours:'8h\u201318h',phone:''},
+{id:'m6',type:'monument',city:'Djanet',name:'Tassili n\u2019Ajjer',desc:'Plateau gréseux saharien classé UNESCO, peintures et gravures rupestres préhistoriques.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Tanzoumaitak_cave_painting_in_Tassili_n%27ajjer.jpg?width=960',credit:'IssamBarhoumi \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Parc national du Tassili, Djanet',hours:'Sur circuit guidé',phone:''},
+{id:'m7',type:'monument',city:'Tlemcen',name:'Grande Mosquée de Tlemcen',desc:'Mosquée almoravide du XIIe siècle, l\u2019un des joyaux de l\u2019architecture maghrébine.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Grande_Mosqu%C3%A9e_de_Tlemcen.jpg?width=960',credit:'Tonowari \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Centre-ville, Tlemcen',hours:'Hors heures de prière',phone:''}
+];
+var RESTAURANTS=[
+{id:'r1',type:'restaurant',city:'Alger',budget:2,name:'Dar El Bahdja',desc:'Cuisine algéroise traditionnelle dans un cadre typique, spécialités de poisson et de chorba.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Chorba_Frik.jpg?width=960',credit:'IssamBarhoumi \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Rue Didouche Mourad, Alger',hours:'12h\u201323h',phone:'021 00 00 00',darija:{d:'Bghit naklou hna',f:'Je voudrais manger ici'}},
+{id:'r2',type:'restaurant',city:'Oran',budget:2,name:'Le Comptoir d\u2019Oran',desc:'Adresse conviviale pour les grillades et plats de la mer, ambiance oranaise.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Algerian_couscous_from_Kabylia.jpg?width=960',credit:'Slothtysloth \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Front de mer, Oran',hours:'12h\u201323h',phone:'041 00 00 00',darija:{d:'Chhal taman?',f:'Combien ça coûte ?'}},
+{id:'r3',type:'restaurant',city:'Constantine',budget:1,name:'Dziriet',desc:'Petit restaurant familial réputé pour ses doubara et sa cuisine de l\u2019Est algérien.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Algerian_Couscous_from_Biskra.jpg?width=960',credit:'Nasimanilsen25 \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Centre-ville, Constantine',hours:'11h\u201322h',phone:'031 00 00 00',darija:{d:'Hadi chorba bnina',f:'Cette soupe est délicieuse'}},
+{id:'r4',type:'restaurant',city:'Béjaïa',budget:2,name:'Amel Bay',desc:'Vue sur la baie de Béjaïa, poissons grillés et spécialités kabyles.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Liat_Portal_for_Foodie_Disorder_-_Algerian_Couscous_with_Vegetables.jpg?width=960',credit:'HaJunkiyada \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Corniche, Béjaïa',hours:'12h\u201323h',phone:'034 00 00 00',darija:{d:'Chokrane bezzaf',f:'Merci beaucoup'}}
+];
+var HOTELS=[
+{id:'h1',type:'hotel',city:'Alger',budget:3,name:'Hôtel El Aurassi',desc:'Hôtel historique dominant la baie d\u2019Alger, un des établissements de référence de la capitale.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Alger_-_H%C3%B4tel_El_Aurassi_%282011%29.jpg?width=960',credit:'Yelles \u2014 CC BY-SA 3.0 \u2014 Wikimedia Commons',addr:'Avenue Franklin Roosevelt, Alger',hours:'Réception 24h/24',phone:'',darija:{d:'3andkoum chambre?',f:'Avez-vous une chambre ?'}},
+{id:'h2',type:'hotel',city:'Oran',budget:2,name:'Dar Oran',desc:'Hébergement confortable proche du centre-ville et du front de mer.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Casbah_of_Algiers%2C_villa_patio.jpg?width=960',credit:'toufik Lerari \u2014 CC BY-SA 2.0 \u2014 Wikimedia Commons',addr:'Centre-ville, Oran',hours:'Réception 24h/24',phone:'041 11 11 11',darija:{d:'Lazem klif',f:'Il me faut une clé'}},
+{id:'h3',type:'hotel',city:'Béjaïa',budget:2,name:'Dar Béjaïa',desc:'Maison d\u2019hôtes avec vue sur le massif de Gouraya et la mer.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Montagne_B%C3%A9ja%C3%AFa.jpg?width=960',credit:'PhR61 \u2014 CC BY 2.0 \u2014 Wikimedia Commons',addr:'Gouraya, Béjaïa',hours:'Réception 24h/24',phone:'034 11 11 11',darija:{d:'Win kayen el hammam?',f:'Où sont les toilettes ?'}},
+{id:'h4',type:'hotel',city:'Djanet',budget:1,name:'Campement du Tassili',desc:'Hébergement saharien simple, point de départ des circuits dans le Tassili.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/ELGUELTA_SENDILAN_DJANET_ALGERIE.jpg?width=960',credit:'Ali.MESSAOUDI \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Djanet',hours:'Selon circuit',phone:'',darija:{d:'Bghit nerguoud',f:'Je voudrais dormir'}}
+];
+var ACTIVITIES=[
+{id:'a1',type:'activity',city:'Alger',budget:1,name:'Balade dans la Casbah',desc:'Visite guidée des ruelles historiques et des maisons ottomanes.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Alger-Place-des-Martyrs-Casbah.jpg?width=960',credit:'Ludovic Courtès \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Casbah, Alger',hours:'Matinée recommandée',phone:'',darija:{d:'Win kayen tri9?',f:'Où est le chemin ?'}},
+{id:'a2',type:'activity',city:'Blida',budget:1,name:'Randonnée à Chréa',desc:'Sentiers de montagne dans le parc national de Chréa, vue sur la Mitidja.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Chr%C3%A9a%2CBlida_Algeria.jpg?width=960',credit:'Hichem ldk \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Parc national de Chréa',hours:'Journée',phone:'',darija:{d:'B3id wela 9rib?',f:'C\u2019est loin ou proche ?'}},
+{id:'a3',type:'activity',city:'Tlemcen',budget:1,name:'Marché artisanal',desc:'Marché traditionnel pour la maroquinerie et les tapis de Tlemcen.',photo:'images/activities/marche-tlemcen.webp',addr:'Médina, Tlemcen',hours:'9h\u201318h',phone:'',darija:{d:'Chhal hadhi?',f:'Combien ça coûte, ceci ?'}},
+{id:'a4',type:'activity',city:'Djanet',budget:3,name:'Bivouac dans les dunes',desc:'Nuit sous les étoiles dans le désert, avec guide local et méchoui traditionnel.',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Dunes_at_Tassili_n%27Ajjer.jpg?width=960',credit:'Dagelf \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',addr:'Erg Admer, Djanet',hours:'Circuit de 1 à 3 jours',phone:'',darija:{d:'Rani ferhan bezzaf',f:'Je suis très heureux'}}
+];
+var DESTINATIONS=[
+{id:'d1',type:'destination',name:'Alger',tagline:'La Blanche',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Casbah_of_Algiers%2C_the_heart_of_the_city.jpg?width=1280',credit:'Nour Abdelatif \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',desc:'Capitale tout en escaliers face à la Méditerranée, entre Casbah ottomane et grands boulevards haussmanniens.',coords:{lat:36.7538,lng:3.0588},monuments:['m1','m2','m8','m9','m10','m11','m12'],restaurants:['r1'],hotels:['h1'],activities:['a1'],specialties:['Chorba frik','Poisson grillé','Makroud'],phrases:[{d:'Saha, win rak?',f:'Salut, comment vas-tu ?'},{d:'Win kayen...',f:'Où se trouve...'}]},
+{id:'d2',type:'destination',name:'Oran',tagline:'La Radieuse',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/ORAN_City_%26_Coast.jpg?width=960',credit:'Benba.d.mourad \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',desc:'Ville portuaire à l\u2019ambiance andalouse et espagnole, berceau du raï.',coords:{lat:35.6971,lng:-0.6337},monuments:['m3'],restaurants:['r2'],hotels:['h2'],activities:[],specialties:['Calentica','Karantita','Poisson de mer'],phrases:[{d:'Chhal taman?',f:'Combien ça coûte ?'},{d:'Wesh rak dir?',f:'Que fais-tu ?'}]},
+{id:'d3',type:'destination',name:'Béjaïa',tagline:'La Coquette',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%A9ja%C3%AFa.jpg?width=960',credit:'Zil \u2014 CC BY-SA 3.0 \u2014 Wikimedia Commons',desc:'Entre mer et montagne, Béjaïa offre criques, forêts et un riche patrimoine kabyle.',coords:{lat:36.7509,lng:5.0567},monuments:['m5'],restaurants:['r4'],hotels:['h3'],activities:[],specialties:['Couscous aux herbes','Figues de Kabylie','Huile d\u2019olive'],phrases:[{d:'Zina bezzaf had la ville',f:'Cette ville est très belle'},{d:'Chokrane bezzaf',f:'Merci beaucoup'}]},
+{id:'d4',type:'destination',name:'Constantine',tagline:'La ville des ponts',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Alg%C3%A9rie%2C_Constantine%2C_Gorges_du_Rhumel_vers_le_Pont_d%27El_Kantara_-_A61633.jpg?width=960',credit:'Gadmer Frédéric \u2014 CC BY-SA 4.0 \u2014 Wikimedia Commons',desc:'Perchée sur un plateau rocheux entaillé par les gorges du Rhumel, célèbre pour ses ponts suspendus.',coords:{lat:36.3650,lng:6.6147},monuments:['m4'],restaurants:['r3'],hotels:[],activities:[],specialties:['Doubara','Chakhchoukha','Dziriya'],phrases:[{d:'Hadi médina qadima',f:'C\u2019est une vieille médina'},{d:'Fin kayen el djisr?',f:'Où est le pont ?'}]},
+{id:'d5',type:'destination',name:'Djanet',tagline:'La magie du Sahara',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Djanet-Algeria.jpg?width=960',credit:'Patrick Gruban \u2014 CC BY-SA 2.0 \u2014 Wikimedia Commons',desc:'Porte d\u2019entrée du Tassili n\u2019Ajjer, dunes dorées et art rupestre préhistorique.',coords:{lat:24.5547,lng:9.4845},monuments:['m6'],restaurants:[],hotels:['h4'],activities:['a4'],specialties:['Méchoui saharien','Thé touareg','Dattes'],phrases:[{d:'Rani ferhan hna',f:'Je suis heureux ici'},{d:'Skhoun bezzaf lyoum',f:'Il fait très chaud aujourd\u2019hui'}]},
+{id:'d6',type:'destination',name:'Tlemcen',tagline:'La perle du Maghreb',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Grande_Mosqu%C3%A9e_de_Tlemcen_-_20240201_231822.jpg?width=960',credit:'Riad Salih \u2014 CC BY 4.0 \u2014 Wikimedia Commons',desc:'Ancienne capitale royale, riche d\u2019un patrimoine almoravide et almohade exceptionnel.',coords:{lat:34.8783,lng:-1.3150},monuments:['m7'],restaurants:[],hotels:[],activities:['a3'],specialties:['Pastilla','Couscous tlemcenien','Miel de montagne'],phrases:[{d:'Hadi jami3 qadim',f:'C\u2019est une vieille mosquée'},{d:'Mliha bezzaf',f:'C\u2019est très bien'}]}
+];
+var ALL_ITEMS=[].concat(DESTINATIONS,MONUMENTS,RESTAURANTS,HOTELS,ACTIVITIES);
+function byId(id){for(var i=0;i<ALL_ITEMS.length;i++){if(ALL_ITEMS[i].id===id)return ALL_ITEMS[i];}return null;}
+function byType(t){return ALL_ITEMS.filter(function(x){return x.type===t;});}
+
+var CATS=[
+{l:'R',ic:'restaurant',n:'Restaurants',type:'restaurant'},
+{l:'H',ic:'hotel',n:'Hôtels',type:'hotel'},
+{l:'V',ic:'visit',n:'À visiter',type:'monument'},
+{l:'A',ic:'activity',n:'Activités',type:'activity'},
+{l:'D',ic:'darija',n:'Darija',type:'darija'},
+{l:'C',ic:'culture',n:'Culture',type:'culture'}
+];
+
+/* ===== Favoris (localStorage) ===== */
+function getFavs(){try{return JSON.parse(localStorage.getItem('rym_favoris')||'[]');}catch(e){return [];}}
+function isFav(id){return getFavs().indexOf(id)!==-1;}
+function toggleFav(id,btn){var f=getFavs();var i=f.indexOf(id);if(i===-1){f.push(id);}else{f.splice(i,1);}localStorage.setItem('rym_favoris',JSON.stringify(f));if(btn){btn.classList.toggle('active');}if(document.getElementById('view-favoris').classList.contains('active')){renderFavorisView();}}
+
+/* ===== Image helper (lazy, WebP, relative path, fallback) ===== */
+function photoSlot(photoPath,alt,fallbackIcon,creditLabel){
+  var credit=creditLabel?'<span class="photo-credit">'+creditLabel+'</span>':'';
+  return '<div class="photo-slot"><img src="'+photoPath+'" alt="'+alt.replace(/"/g,'&quot;')+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="photo-fallback">'+ICONS[fallbackIcon||'mountain']+'<span>'+alt+'</span></div>'+credit+'</div>';
+}
+var BUDGET_LABEL={1:'€',2:'€€',3:'€€€'};
+
+/* ===== Cards ===== */
+function cardHTML(item,sizeClass){
+  var ph=photoSlot(item.photo,item.name,item.type==='restaurant'?'restaurant':item.type==='hotel'?'hotel':item.type==='activity'?'activity':'visit',item.credit);
+  var fav=isFav(item.id);
+  var budget=item.budget?('<span class="budget-badge">'+BUDGET_LABEL[item.budget]+'</span>'):'';
+  return '<div class="'+sizeClass+' card-rel" onclick="openSheet(\''+item.id+'\')">'+
+    '<button class="fav-heart'+(fav?' active':'')+'" onclick="event.stopPropagation();toggleFav(\''+item.id+'\',this)">'+ICONS.heart+'</button>'+
+    budget+ph+
+    '<div class="'+(sizeClass==='dest-card'?'dest-info':'rest-body')+'">'+
+    (sizeClass==='dest-card'?('<div class="dn">'+item.name+'</div><div class="dt">'+(item.tagline||item.city||'')+'</div>'):
+      ('<span class="rest-tag">'+typeLabel(item.type)+'</span><div class="rest-name">'+item.name+'</div><div class="rest-city">'+item.city+'</div>'))+
+    '</div></div>';
+}
+function typeLabel(t){return t==='restaurant'?'Restaurant':t==='hotel'?'Hôtel':t==='activity'?'Activité':t==='monument'?'À visiter':'';}
+
+/* ===== Home sections ===== */
+function renderCatGrid(id){var h='';CATS.forEach(function(c){h+='<div class="cat-tile" onclick="catClick(\''+c.type+'\')"><div class="cat-ic">'+ICONS[c.ic]+'</div><span>'+c.n+'</span></div>';});var el=document.getElementById(id);if(el)el.innerHTML=h;}
+function renderDestGrid(id){var h='';DESTINATIONS.forEach(function(d){h+=cardHTML(d,'dest-card');});var el=document.getElementById(id);if(el)el.innerHTML=h;}
+function renderPlaces(){var h='';RESTAURANTS.concat(HOTELS).forEach(function(p){h+=cardHTML(p,'rest-card');});var el=document.getElementById('rest-scroll');if(el)el.innerHTML=h;}
+function renderActs(){var h='';ACTIVITIES.forEach(function(a){h+=cardHTML(a,'rest-card');});var el=document.getElementById('act-scroll');if(el)el.innerHTML=h;}
+
+/* ===== Catégories -> listing dédié ===== */
+function catClick(type){if(type==='darija'){switchView('darija');return;}if(type==='culture'){openListing('monument','Culture & patrimoine');return;}openListing(type);}
+var listingType=null;
+function openListing(type,titleOverride){
+  listingType=type;
+  switchView('listing');
+  var items=byType(type);
+  var cities=[];items.forEach(function(i){if(cities.indexOf(i.city)===-1&&i.city)cities.push(i.city);});
+  var needsBudget=(type==='restaurant'||type==='hotel'||type==='activity');
+  var title=titleOverride||({restaurant:'Restaurants',hotel:'Hôtels',monument:'À visiter',activity:'Activités'})[type];
+  var h='<div class="sec-title" style="margin-top:16px;">'+title+'</div>';
+  h+='<div class="filter-bar"><select id="flt-city" onchange="applyListingFilters()"><option value="">Toutes les villes</option>';
+  cities.forEach(function(c){h+='<option value="'+c+'">'+c+'</option>';});
+  h+='</select>';
+  if(needsBudget){h+='<select id="flt-budget" onchange="applyListingFilters()"><option value="">Tous budgets</option><option value="1">€ Économique</option><option value="2">€€ Moyen</option><option value="3">€€€ Haut de gamme</option></select>';}
+  h+='</div><div class="listing-grid" id="listing-grid"></div>';
+  document.getElementById('listing-scroll').innerHTML=h;
+  applyListingFilters();
+}
+function applyListingFilters(){
+  var items=byType(listingType);
+  var cityEl=document.getElementById('flt-city'),budEl=document.getElementById('flt-budget');
+  var city=cityEl?cityEl.value:'';var bud=budEl?budEl.value:'';
+  if(city)items=items.filter(function(i){return i.city===city;});
+  if(bud)items=items.filter(function(i){return String(i.budget)===bud;});
+  var h=items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun résultat pour ces filtres.</div>';
+  document.getElementById('listing-grid').innerHTML=h;
+}
+
+/* ===== Fiches (destination / établissement) ===== */
+var sheetReturnView='accueil';
+function openSheet(id){
+  var prev=document.querySelector('.view.active');
+  sheetReturnView=prev?prev.id.replace('view-',''):'accueil';
+  var item=byId(id);
+  if(!item){return;}
+  switchView('sheet');
+  document.getElementById('sheet-scroll').innerHTML=(item.type==='destination')?destinationSheetHTML(item):placeSheetHTML(item);
+}
+function sheetBack(){switchView(sheetReturnView);}
+function placeSheetHTML(item){
+  var fav=isFav(item.id);
+  var budget=item.budget?('<span class="budget-badge">'+BUDGET_LABEL[item.budget]+'</span>'):'';
+  var h='<div class="sheet-hero">'+budget+'<button class="sheet-back" onclick="sheetBack()">\u2190</button>'+photoSlot(item.photo,item.name,item.type==='restaurant'?'restaurant':item.type==='hotel'?'hotel':item.type==='activity'?'activity':'visit',item.credit)+'</div>';
+  h+='<div class="sheet-body"><div class="sheet-title">'+item.name+'</div><div class="sheet-sub">'+typeLabel(item.type)+' \u2014 '+item.city+'</div>';
+  h+='<div class="sheet-block"><div class="sheet-text">'+item.desc+'</div></div>';
+  h+='<div class="sheet-block"><div class="sheet-block-title">'+ICONS.pin+' Informations</div>';
+  if(item.addr)h+='<div class="sheet-info-row">'+ICONS.pin+'<span>'+item.addr+'</span></div>';
+  if(item.hours)h+='<div class="sheet-info-row">'+ICONS.clock+'<span>'+item.hours+'</span></div>';
+  if(item.phone)h+='<div class="sheet-info-row">'+ICONS.phone+'<span>'+item.phone+'</span></div>';
+  h+='<div class="sheet-text" style="margin-top:4px;color:#8a9b90;font-size:11.5px;">Fiche démo \u2014 avis, photos et itinéraire réels à intégrer avec un back-end.</div></div>';
+  if(item.darija){h+='<div class="sheet-block"><div class="sheet-block-title">'+ICONS.darija+' Expression utile</div><div class="sheet-phrase"><strong style="color:#1a5c2a;">\u00ab '+item.darija.d+' \u00bb</strong><br>'+item.darija.f+'</div></div>';}
+  h+='<div class="sheet-cta-row"><button class="sheet-fav-btn'+(fav?' active':'')+'" id="sheet-fav-btn" onclick="toggleFav(\''+item.id+'\',this);document.getElementById(\'sheet-fav-btn\').classList.toggle(\'active\')">'+ICONS.heart+' '+(fav?'Dans mes favoris':'Ajouter aux favoris')+'</button></div></div>';
+  return h;
+}
+function destinationSheetHTML(d){
+  var fav=isFav(d.id);
+  var h='<div class="sheet-hero"><button class="sheet-back" onclick="sheetBack()">\u2190</button>'+photoSlot(d.photo,d.name,'mountain',d.credit)+'</div>';
+  h+='<div class="sheet-body"><div class="sheet-title">'+d.name+'</div><div class="sheet-sub">'+d.tagline+'</div>';
+  h+='<div class="sheet-block"><div class="sheet-text">'+d.desc+'</div></div>';
+  if(d.coords){h+='<div class="sheet-block"><div class="sheet-block-title">'+ICONS.pin+' Localisation</div><div class="sheet-text">Latitude '+d.coords.lat+', longitude '+d.coords.lng+' \u2014 carte interactive à venir.</div></div>';}
+  function miniList(ids,label){
+    if(!ids||!ids.length)return '';
+    var h2='<div class="sheet-block"><div class="sheet-block-title">'+label+'</div>';
+    ids.forEach(function(id){var it=byId(id);if(!it)return;h2+='<div class="sheet-mini-card" onclick="openSheet(\''+it.id+'\')"><div class="sheet-mini-ph">'+photoSlot(it.photo,it.name,'visit')+'</div><div><div class="sheet-mini-name">'+it.name+'</div><div class="sheet-mini-sub">'+(it.city||'')+'</div></div></div>';});
+    return h2+'</div>';
+  }
+  h+=miniList(d.monuments,ICONS.visit+' Monuments incontournables');
+  h+=miniList(d.restaurants,ICONS.restaurant+' Restaurants');
+  h+=miniList(d.hotels,ICONS.hotel+' Hôtels');
+  h+=miniList(d.activities,ICONS.activity+' Activités');
+  if(d.specialties&&d.specialties.length){h+='<div class="sheet-block"><div class="sheet-block-title">Spécialités culinaires</div><div class="sheet-chip-row">'+d.specialties.map(function(s){return '<span class="sheet-chip">'+s+'</span>';}).join('')+'</div></div>';}
+  if(d.phrases&&d.phrases.length){h+='<div class="sheet-block"><div class="sheet-block-title">'+ICONS.darija+' Expressions utiles</div><div class="sheet-phrase-list">'+d.phrases.map(function(p){return '<div class="sheet-phrase"><strong style="color:#1a5c2a;">\u00ab '+p.d+' \u00bb</strong><br>'+p.f+'</div>';}).join('')+'</div></div>';}
+  h+='<div class="sheet-cta-row"><button class="sheet-fav-btn'+(fav?' active':'')+'" id="sheet-fav-btn" onclick="toggleFav(\''+d.id+'\',this);document.getElementById(\'sheet-fav-btn\').classList.toggle(\'active\')">'+ICONS.heart+' '+(fav?'Dans mes favoris':'Ajouter aux favoris')+'</button></div></div>';
+  return h;
+}
+
+/* ===== Recherche ===== */
+function doSearch(q){
+  var box=document.getElementById('search-results');
+  q=(q||'').trim().toLowerCase();
+  if(!q){box.classList.remove('show');box.innerHTML='';return;}
+  var res=ALL_ITEMS.filter(function(i){return i.name.toLowerCase().indexOf(q)!==-1||(i.city&&i.city.toLowerCase().indexOf(q)!==-1);}).slice(0,8);
+  var h=res.length?res.map(function(i){return '<div class="sr-item" onclick="document.getElementById(\'search-input\').value=\'\';document.getElementById(\'search-results\').classList.remove(\'show\');openSheet(\''+i.id+'\')"><span class="sr-type">'+(i.type==='destination'?'Ville':typeLabel(i.type))+'</span><span class="sr-name">'+i.name+'</span><span class="sr-city">'+(i.city||'')+'</span></div>';}).join(''):'<div class="sr-empty">Aucun résultat pour \u00ab '+q+' \u00bb</div>';
+  box.innerHTML=h;box.classList.add('show');
+}
+
+/* ===== Favoris view ===== */
+function renderFavorisView(){
+  var ids=getFavs();
+  var items=ids.map(byId).filter(Boolean);
+  var el=document.getElementById('view-favoris');
+  if(!items.length){
+    el.querySelector('.tour-scroll').innerHTML='<div class="empty-state"><div class="ei">\u2661</div><p style="font-family:\'Baloo 2\',cursive;font-weight:700;font-size:16px;color:#1a5c2a;margin-bottom:6px;">Pas encore de favoris</p><p style="font-size:13px;">Explore l\u2019Algérie et appuie sur \u2661 pour enregistrer tes coups de c\u0153ur ici.</p></div>';
+    return;
+  }
+  var h='<div class="sec-title" style="margin-top:16px;">Mes favoris</div><div class="listing-grid">';
+  items.forEach(function(i){h+=cardHTML(i,i.type==='destination'?'dest-card':'rest-card');});
+  h+='</div>';
+  el.querySelector('.tour-scroll').innerHTML=h;
+}
+
+function setActiveNav(name){document.querySelectorAll('.global-nav .nav-btn').forEach(function(b){b.classList.remove('active');});var map={accueil:'nav-accueil',explorer:'nav-explorer',darija:'nav-darija',favoris:'nav-favoris',listing:'nav-explorer',sheet:null,profil:'nav-profil'};var id=map.hasOwnProperty(name)?map[name]:null;var el=id?document.getElementById(id):null;if(el)el.classList.add('active');}
+
+function switchView(name){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});var el=document.getElementById('view-'+name);if(el)el.classList.add('active');setActiveNav(name);if(name==='favoris')renderFavorisView();var sr=document.getElementById('search-results');if(sr)sr.classList.remove('show');}
+
+function openProfileGlobal(){switchView('darija');openProfile();setActiveNav('profil');}
+
+document.getElementById('cta-darija').onclick=function(){switchView('darija');};
+document.addEventListener('click',function(e){var sr=document.getElementById('search-results');if(sr&&!e.target.closest('.search-bar')&&!e.target.closest('.search-results')){sr.classList.remove('show');}});
+
+renderCatGrid('cat-grid');
+renderCatGrid('cat-grid-2');
+renderDestGrid('dest-grid');
+renderDestGrid('dest-grid-2');
+renderPlaces();
+renderActs();
+</script>
