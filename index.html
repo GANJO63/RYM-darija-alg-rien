@@ -162,6 +162,7 @@
 .legal-foot a{color:#5f7a66;text-decoration:underline;cursor:pointer}
 .legal-head{padding:12px 12px 0}
 .legal-back{background:#fff;border:1px solid #d9e8dd;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:#1a5c2a;cursor:pointer;font-family:inherit}
+.legal-tabs{display:flex;gap:8px;margin:12px;border-bottom:1px solid #d9e8dd}
 .ltab{flex:1;background:none;border:none;padding:10px 6px;font-size:14px;font-weight:700;color:#5f7a66;border-bottom:3px solid transparent;cursor:pointer;font-family:inherit}
 .ltab.active{color:#1a5c2a;border-bottom-color:#2d8a4e}
 .legal-body{padding:0 14px 20px;font-size:13px;line-height:1.55;color:#33443a}
@@ -857,6 +858,8 @@ function renderCredits(){
     h+='<div class="cred-row"><span class="cred-t">Photo de la ville</span><span class="cred-a">'+d.credit+'</span></div>';
     ALL_ITEMS.forEach(function(i){if(i.type!=='destination'&&i.city===d.name&&i.credit){h+='<div class="cred-row"><span class="cred-t">'+i.name+'</span><span class="cred-a">'+i.credit+'</span></div>';}});
   });
+  var names=DESTINATIONS.map(function(d){return d.name;});var oth=ALL_ITEMS.filter(function(i){return i.type!=='destination'&&i.credit&&names.indexOf(i.city)===-1;});
+  if(oth.length){h+='<div class="cred-city">Autres lieux</div>';oth.forEach(function(i){h+='<div class="cred-row"><span class="cred-t">'+i.name+'</span><span class="cred-a">'+i.credit+'</span></div>';});}
   el.innerHTML=h;el.setAttribute('data-done','1');
 }
 
