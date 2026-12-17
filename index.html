@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#2d8a4e"><link rel="apple-touch-icon" href="/icon-192.png">
 <title>RYM — Algérie Tourisme &amp; Darija</title>
 <meta name="claude:search" content="Prototype de RYM, plateforme touristique sur l'Algérie (type Tripadvisor) avec module d'apprentissage de la darija intégré. Accueil touristique avec destinations, restaurants et activités, navigation par onglets Accueil/Explorer/Darija/Favoris/Profil, et application complète de darija algérienne (10 cours, cartes, QCM, phrases, tuteur IA).">
 <style>
@@ -1249,4 +1249,5 @@ a11yScan();
   if(s)restoreNav(s);
 })();
 
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 </script>
