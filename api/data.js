@@ -25,8 +25,9 @@ async function getJSON(url, opt = {}, ms = 22000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   try {
     const r = await fetch(url, { ...opt, signal: c.signal, headers: { 'User-Agent': UA, Accept: '*/*', ...(opt.headers || {}) } });
-    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
-    return await r.json();
+    const txt = await r.text();
+    if (!r.ok) { const e = new Error('HTTP ' + r.status + ' ' + txt.replace(/\s+/g, ' ').slice(0, 140)); e.status = r.status; throw e; }
+    try { return JSON.parse(txt); } catch (x) { throw new Error('non-JSON ' + txt.replace(/\s+/g, ' ').slice(0, 140)); }
   } finally { clearTimeout(t); }
 }
 const clean = s => String(s || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 60);
@@ -84,7 +85,7 @@ async function places(q) {
       const now = new Date().toISOString(), all = (j.elements || []).map(e => normalize(e, cat, now));
       const ok = all.filter(x => x.valid), items = dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
       return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
-    } catch (e) { lastErr = e; errs.push(new URL(ep).hostname + ': ' + (e.status || e.name || e.message)); }
+    } catch (e) { lastErr = e; errs.push(new URL(ep).hostname + ': ' + (e.message || e.name)); }
   }
   const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');
   return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true, detail: errs }];
