@@ -1185,7 +1185,7 @@ function placeSheetHTML(item){
   var ph=[];(TYPE_PHRASES[item.type==='cafe'?'restaurant':(item.type==='restaurant'||item.type==='hotel')?item.type:'monument']||[]).forEach(function(p){ph.push(p);});
   h+=phrasesBlock(ph.slice(0,3));
   h+='<div class="sheet-block verif"><div class="sheet-block-title">Provenance des informations</div>'+
-   '<div class="verif-row"><b>Lieu, coordonnées, contacts</b><span><a href="'+esc(item.osmUrl)+'" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), récupéré le '+esc(fmtDate(item.fetchedAt))+'</span></div>'+
+   '<div class="verif-row"><b>Lieu, coordonnées, contacts</b><span><a href="'+esc(item.osmUrl)+'" target="_blank" rel="noopener">'+(item.source==='Wikidata'?'Wikidata':'OpenStreetMap')+'</a> ('+(item.source==='Wikidata'?'CC0':'ODbL')+'), récupéré le '+esc(fmtDate(item.fetchedAt))+'</span></div>'+
    '<div class="verif-row" id="enr-prov"></div>'+
    '<div class="verif-row"><b>Contrôle automatique</b><span>Nom et coordonnées présents ; doublons fusionnés. Données collaboratives non vérifiées sur place.</span></div>'+
    '<div class="verif-row"><b>Itinéraire</b><span>Ouvre Google Maps sur les coordonnées OpenStreetMap ci-dessus.</span></div></div>';

@@ -72,6 +72,24 @@ function dedupe(list) {
   }
   return out;
 }
+
+const WDC = { monument: ['Q4989906', 'Q23413', 'Q57821', 'Q109607'], museum: ['Q33506'], beach: ['Q40080'], park: ['Q46169', 'Q179049'], archaeo: ['Q839954'], attraction: ['Q570116'], restaurant: ['Q11707'], cafe: ['Q30022'], hotel: ['Q27686'] };
+async function wikidataPlaces(cat, wil, name, limit, now) {
+  const cats = cat === 'all' ? Object.keys(WDC) : [cat], out = [];
+  await Promise.all(cats.map(async c => {
+    const cls = WDC[c].map(x => 'wd:' + x).join(' ');
+    const scope = wil ? `?w wdt:P300 "DZ-${wil}". ?p wdt:P131* ?w.` : '?p wdt:P17 wd:Q262.';
+    const flt = name ? `FILTER(CONTAINS(LCASE(STR(?pLabel)),"${name.toLowerCase()}"))` : '';
+    const q = `SELECT DISTINCT ?p ?pLabel ?ar ?c ?t WHERE { VALUES ?t { ${cls} } ${scope} ?p wdt:P31/wdt:P279* ?t. ?p wdt:P625 ?c. OPTIONAL { ?p rdfs:label ?ar FILTER(LANG(?ar)="ar") } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } ${flt} } LIMIT ${limit}`;
+    const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 20000);
+    for (const b of j.results.bindings) {
+      const m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value), id = b.p.value.split('/').pop(), nm = b.pLabel.value;
+      if (!m || /^Q\d+$/.test(nm)) continue;
+      out.push({ id: 'wd:' + id, cat: c, name: nm, nameAr: b.ar ? b.ar.value : '', lat: +m[2], lon: +m[1], addr: '', phone: '', website: '', hours: '', wikidata: id, wikipedia: '', commons: '', osmUrl: 'https://www.wikidata.org/wiki/' + id, source: 'Wikidata', fetchedAt: now, valid: true, missing: ['addr', 'phone', 'website', 'hours'] });
+    }
+  }));
+  return out;
+}
 async function places(q) {
   const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   const name = clean(q.q);
@@ -87,6 +105,10 @@ async function places(q) {
     const ok = all.filter(x => x.valid), items = dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
   } catch (e) { /* tous en echec */ }
+  try {
+    const w = await wikidataPlaces(cat, wil, name.replace(/["\\]/g, ''), limit, now), items = dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    return [200, { items, count: items.length, rejected: 0, duplicates: w.length - items.length, truncated: false, fetchedAt: now, source: 'Wikidata', fallback: true, attribution: 'Wikidata (CC0)' }, true];
+  } catch (e) { errs.push('wikidata: ' + (e.message || e.name)); lastErr = e; }
   const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');
   return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true, detail: errs }];
 }
