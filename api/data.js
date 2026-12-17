@@ -98,7 +98,8 @@ async function places(q) {
   const limit = Math.min(parseInt(q.limit, 10) || 60, 100);
   let lastErr; const errs = [];
   const now = new Date().toISOString(), qs = build(cat, wil, name, limit);
-  const tryEp = ep => getJSON(ep + '?data=' + encodeURIComponent(qs), {}, 20000).then(j => { if (!j || !Array.isArray(j.elements)) throw new Error('reponse sans elements'); return j; }).catch(e => { errs.push(new URL(ep).hostname + ': ' + (e.message || e.name)); lastErr = e; throw e; });
+  const tryEp = ep => getJSON(ep + '?data=' + encodeURIComponent(qs), {}, 6000).then(j => { if (!j || !Array.isArray(j.elements)) throw new Error('reponse sans elements'); return j; }).catch(e => { errs.push(new URL(ep).hostname + ': ' + (e.message || e.name)); lastErr = e; throw e; });
+  const wdP = wikidataPlaces(cat, wil, name.replace(/["\\]/g, ''), limit, now); wdP.catch(() => {});
   try {
     const j = await Promise.any(ENDPOINTS.map(tryEp));
     const all = (j.elements || []).map(e => normalize(e, cat, now));
@@ -106,7 +107,7 @@ async function places(q) {
     return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
   } catch (e) { /* tous en echec */ }
   try {
-    const w = await wikidataPlaces(cat, wil, name.replace(/["\\]/g, ''), limit, now), items = dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    const w = await wdP, items = dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     return [200, { items, count: items.length, rejected: 0, duplicates: w.length - items.length, truncated: false, fetchedAt: now, source: 'Wikidata', fallback: true, attribution: 'Wikidata (CC0)' }, true];
   } catch (e) { errs.push('wikidata: ' + (e.message || e.name)); lastErr = e; }
   const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');

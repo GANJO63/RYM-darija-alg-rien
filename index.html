@@ -1127,7 +1127,7 @@ function runLive(){
   if(!L.wil&&L.q.length<3){box.innerHTML='<div class="listing-empty">Choisis une wilaya, ou saisis au moins 3 lettres pour chercher dans toute l’Algérie.</div>';return;}
   var key='rym_l_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
   if(ck&&Date.now()-ck.t<3600000){renderLive(ck.d,L);return;}
-  box.innerHTML='<div class="listing-empty">Chargement des données OpenStreetMap…</div>';
+  box.innerHTML='<div class="listing-empty">Chargement des données ouvertes (quelques secondes)…</div>';
   apiGet({op:'places',cat:L.cat,wil:L.wil,q:L.q},function(err,d){
     if(live!==L)return;
     if(err){box.innerHTML='<div class="listing-empty">'+esc(err)+'<br><button type="button" class="chip on" style="margin-top:10px" onclick="runLive()">Réessayer</button></div>';return;}
