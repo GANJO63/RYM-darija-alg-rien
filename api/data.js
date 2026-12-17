@@ -1,0 +1,132 @@
+// RYM V4 — fonction serveur unique (aucune clé API requise, tout est gratuit).
+// ?op=places&cat=hotel&wil=16&q=nom   -> OpenStreetMap (Overpass)
+// ?op=enrich&wikidata=Q123&commons=File:x.jpg -> Wikidata + Wikipédia + Wikimedia Commons
+// ?op=health -> état des sources
+const UA = 'RYM-tourisme/1.0 (https://rym-darija-alg-rien.vercel.app)';
+const ENDPOINTS = [process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const CAT = {
+  monument: ['["historic"~"^(monument|memorial|castle|fort|ruins|city_gate|citywalls|tomb)$"]'],
+  museum: ['["tourism"="museum"]'],
+  beach: ['["natural"="beach"]'],
+  park: ['["boundary"="national_park"]', '["leisure"="nature_reserve"]'],
+  archaeo: ['["historic"="archaeological_site"]'],
+  attraction: ['["tourism"~"^(attraction|viewpoint)$"]'],
+  restaurant: ['["amenity"="restaurant"]'],
+  cafe: ['["amenity"="cafe"]'],
+  hotel: ['["tourism"~"^(hotel|guest_house|hostel|motel)$"]']
+};
+const hits = new Map(); // limitation simple par IP (au mieux, mémoire de l'instance)
+function limited(ip) {
+  const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 60000);
+  a.push(now); hits.set(ip, a); if (hits.size > 500) hits.clear();
+  return a.length > 30;
+}
+async function getJSON(url, opt = {}, ms = 22000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { ...opt, signal: c.signal, headers: { 'User-Agent': UA, Accept: 'application/json', ...(opt.headers || {}) } });
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const clean = s => String(s || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 60);
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9؀-ۿ]/g, ''); }
+function build(cat, wil, q, limit) {
+  const filters = cat === 'all' ? Object.values(CAT).flat() : CAT[cat];
+  const area = wil ? `area["ISO3166-2"="DZ-${wil}"]->.a;` : 'area["ISO3166-1"="DZ"]->.a;';
+  const nm = q ? `[~"^name(:fr|:ar)?$"~"${q}",i]` : '["name"]';
+  return `[out:json][timeout:25];${area}(${filters.map(f => `nwr${f}${nm}(area.a);`).join('')});out center tags ${limit};`;
+}
+function dist(a, b) { const k = 111320, dx = (a.lon - b.lon) * k * Math.cos(a.lat * Math.PI / 180), dy = (a.lat - b.lat) * k; return Math.hypot(dx, dy); }
+function inferCat(t, def) {
+  if (t.amenity === 'restaurant') return 'restaurant'; if (t.amenity === 'cafe') return 'cafe';
+  if (/^(hotel|guest_house|hostel|motel)$/.test(t.tourism)) return 'hotel'; if (t.tourism === 'museum') return 'museum';
+  if (t.natural === 'beach') return 'beach'; if (t.boundary === 'national_park' || t.leisure === 'nature_reserve') return 'park';
+  if (t.historic === 'archaeological_site') return 'archaeo'; if (t.historic) return 'monument';
+  if (/^(attraction|viewpoint)$/.test(t.tourism)) return 'attraction'; return def === 'all' ? 'attraction' : def;
+}
+function normalize(el, cat, now) {
+  const t = el.tags || {}; cat = inferCat(t, cat);
+  const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
+  const name = (t['name:fr'] || t.name || '').trim();
+  const addr = [t['addr:housenumber'], t['addr:street'], t['addr:city']].filter(Boolean).join(' ');
+  const it = {
+    id: 'osm:' + el.type[0] + el.id, cat, name, nameAr: t['name:ar'] || '', lat, lon,
+    addr, phone: t.phone || t['contact:phone'] || '', website: t.website || t['contact:website'] || '',
+    hours: t.opening_hours || '', wikidata: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '',
+    wikipedia: t.wikipedia || '', commons: /^File:/.test(t.wikimedia_commons || '') ? t.wikimedia_commons : '',
+    osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`, source: 'OpenStreetMap', fetchedAt: now
+  };
+  // validation avant publication : nom + coordonnées obligatoires
+  const miss = []; if (!name) miss.push('name'); if (typeof lat !== 'number' || typeof lon !== 'number') miss.push('coords');
+  it.valid = miss.length === 0; it.missing = ['addr', 'phone', 'website', 'hours'].filter(k => !it[k]);
+  return it;
+}
+function dedupe(list) {
+  const out = [];
+  for (const a of list) {
+    const d = out.find(b => norm(b.name) === norm(a.name) && dist(a, b) < 150);
+    if (d) { for (const k of ['addr', 'phone', 'website', 'hours', 'wikidata', 'wikipedia', 'commons', 'nameAr']) if (!d[k] && a[k]) d[k] = a[k]; d.dups = (d.dups || 0) + 1; }
+    else out.push(a);
+  }
+  return out;
+}
+async function places(q) {
+  const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
+  const name = clean(q.q);
+  if (cat !== 'all' && !CAT[cat]) return [400, { error: 'categorie inconnue' }];
+  if (!wil && name.length < 3) return [400, { error: 'choisir une wilaya ou saisir au moins 3 lettres' }];
+  const limit = Math.min(parseInt(q.limit, 10) || 60, 100), body = 'data=' + encodeURIComponent(build(cat, wil, name, limit));
+  let lastErr;
+  for (const ep of ENDPOINTS) {
+    try {
+      const j = await getJSON(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+      const now = new Date().toISOString(), all = (j.elements || []).map(e => normalize(e, cat, now));
+      const ok = all.filter(x => x.valid), items = dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
+    } catch (e) { lastErr = e; }
+  }
+  const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');
+  return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true }];
+}
+const FREE = /^(CC0|CC BY|CC BY-SA|Public domain|PD)/i;
+async function enrich(q) {
+  const out = { fetchedAt: new Date().toISOString(), description: null, photo: null, wikidataUrl: '' };
+  let file = '', title = '';
+  if (/^Q\d+$/.test(q.wikidata || '')) {
+    try {
+      const j = await getJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q.wikidata}.json`, {}, 12000), e = j.entities[q.wikidata];
+      out.wikidataUrl = 'https://www.wikidata.org/wiki/' + q.wikidata;
+      file = e.claims?.P18?.[0]?.mainsnak?.datavalue?.value || '';
+      title = e.sitelinks?.frwiki?.title || '';
+    } catch (e) {}
+  }
+  if (/^File:[^|<>]{1,200}$/.test(q.commons || '')) file = file || q.commons.slice(5); // lien explicite posé par les contributeurs OSM
+  if (/^fr:/.test(q.wikipedia || '') && !title) title = q.wikipedia.slice(3).slice(0, 120);
+  const jobs = [];
+  if (title) jobs.push(getJSON('https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), {}, 12000).then(s => {
+    if (s.extract && s.type === 'standard') out.description = { text: s.extract, source: 'Wikipédia (fr)', url: s.content_urls?.desktop?.page || '', license: 'CC BY-SA 4.0' };
+  }).catch(() => {}));
+  if (file) jobs.push(getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles=' + encodeURIComponent('File:' + file.replace(/ /g, '_')), {}, 12000).then(j => {
+    const p = Object.values(j.query?.pages || {})[0], ii = p?.imageinfo?.[0], m = ii?.extmetadata || {};
+    const lic = (m.LicenseShortName?.value || '').trim(), strip = s => String(s || '').replace(/<[^>]*>/g, '').trim();
+    if (ii && FREE.test(lic) && !/\b(NC|ND)\b/i.test(lic)) out.photo = { thumb: ii.thumburl, author: strip(m.Artist?.value) || 'Auteur inconnu', license: lic, licenseUrl: m.LicenseUrl?.value || '', pageUrl: ii.descriptionurl, link: 'wikidata P18 / lien Commons explicite' };
+  }).catch(() => {}));
+  await Promise.all(jobs);
+  return [200, out, true];
+}
+module.exports = async (req, res) => {
+  const send = (code, obj, cache) => {
+    res.setHeader('Cache-Control', cache ? 'public, s-maxage=86400, stale-while-revalidate=604800' : 'no-store');
+    res.status(code).json(obj);
+  };
+  try {
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
+    if (limited(ip)) return send(429, { error: 'trop de requêtes, patientez une minute' });
+    const q = req.query || {};
+    if (q.op === 'places') { const [c, o, cache] = await places(q); return send(c, o, cache); }
+    if (q.op === 'enrich') { const [c, o, cache] = await enrich(q); return send(c, o, cache); }
+    if (q.op === 'health') return send(200, { ok: true, sources: { overpass: 'aucune clé requise', wikidata: 'aucune clé requise', wikipedia: 'aucune clé requise', commons: 'aucune clé requise', google: 'non utilisé (payant)' }, time: new Date().toISOString() });
+    return send(400, { error: 'op inconnue' });
+  } catch (e) { return send(500, { error: 'erreur serveur' }); }
+};
