@@ -24,7 +24,7 @@ function limited(ip) {
 async function getJSON(url, opt = {}, ms = 22000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   try {
-    const r = await fetch(url, { ...opt, signal: c.signal, headers: { 'User-Agent': UA, Accept: 'application/json', ...(opt.headers || {}) } });
+    const r = await fetch(url, { ...opt, signal: c.signal, headers: { 'User-Agent': UA, Accept: '*/*', ...(opt.headers || {}) } });
     if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
     return await r.json();
   } finally { clearTimeout(t); }
