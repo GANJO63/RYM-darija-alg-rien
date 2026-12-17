@@ -3,7 +3,7 @@
 // ?op=enrich&wikidata=Q123&commons=File:x.jpg -> Wikidata + Wikipédia + Wikimedia Commons
 // ?op=health -> état des sources
 const UA = 'Mozilla/5.0 (compatible; RYM-tourisme/1.0; +https://rym-darija-alg-rien.vercel.app)';
-const ENDPOINTS = [process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const ENDPOINTS = [process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter', 'https://z.overpass-api.de/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass.osm.jp/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const CAT = {
   monument: ['["historic"~"^(monument|memorial|castle|fort|ruins|city_gate|citywalls|tomb)$"]'],
   museum: ['["tourism"="museum"]'],
@@ -77,16 +77,16 @@ async function places(q) {
   const name = clean(q.q);
   if (cat !== 'all' && !CAT[cat]) return [400, { error: 'categorie inconnue' }];
   if (!wil && name.length < 3) return [400, { error: 'choisir une wilaya ou saisir au moins 3 lettres' }];
-  const limit = Math.min(parseInt(q.limit, 10) || 60, 100), body = 'data=' + encodeURIComponent(build(cat, wil, name, limit));
+  const limit = Math.min(parseInt(q.limit, 10) || 60, 100);
   let lastErr; const errs = [];
-  for (const ep of ENDPOINTS) {
-    try {
-      const j = await getJSON(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-      const now = new Date().toISOString(), all = (j.elements || []).map(e => normalize(e, cat, now));
-      const ok = all.filter(x => x.valid), items = dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-      return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
-    } catch (e) { lastErr = e; errs.push(new URL(ep).hostname + ': ' + (e.message || e.name)); }
-  }
+  const now = new Date().toISOString(), qs = build(cat, wil, name, limit);
+  const tryEp = ep => getJSON(ep + '?data=' + encodeURIComponent(qs), {}, 20000).then(j => { if (!j || !Array.isArray(j.elements)) throw new Error('reponse sans elements'); return j; }).catch(e => { errs.push(new URL(ep).hostname + ': ' + (e.message || e.name)); lastErr = e; throw e; });
+  try {
+    const j = await Promise.any(ENDPOINTS.map(tryEp));
+    const all = (j.elements || []).map(e => normalize(e, cat, now));
+    const ok = all.filter(x => x.valid), items = dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
+  } catch (e) { /* tous en echec */ }
   const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');
   return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true, detail: errs }];
 }
