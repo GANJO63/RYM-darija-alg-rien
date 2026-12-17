@@ -2,7 +2,7 @@
 // ?op=places&cat=hotel&wil=16&q=nom   -> OpenStreetMap (Overpass)
 // ?op=enrich&wikidata=Q123&commons=File:x.jpg -> Wikidata + Wikipédia + Wikimedia Commons
 // ?op=health -> état des sources
-const UA = 'RYM-tourisme/1.0 (https://rym-darija-alg-rien.vercel.app)';
+const UA = 'Mozilla/5.0 (compatible; RYM-tourisme/1.0; +https://rym-darija-alg-rien.vercel.app)';
 const ENDPOINTS = [process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const CAT = {
   monument: ['["historic"~"^(monument|memorial|castle|fort|ruins|city_gate|citywalls|tomb)$"]'],
@@ -24,10 +24,10 @@ function limited(ip) {
 async function getJSON(url, opt = {}, ms = 22000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   try {
-    const r = await fetch(url, { ...opt, signal: c.signal, headers: { 'User-Agent': UA, Accept: '*/*', ...(opt.headers || {}) } });
+    const r = await fetch(url, { ...opt, signal: c.signal, headers: { 'User-Agent': UA, Accept: '*/*', Referer: 'https://rym-darija-alg-rien.vercel.app/', ...(opt.headers || {}) } });
     const txt = await r.text();
     if (!r.ok) { const e = new Error('HTTP ' + r.status + ' ' + txt.replace(/\s+/g, ' ').slice(0, 140)); e.status = r.status; throw e; }
-    try { return JSON.parse(txt); } catch (x) { throw new Error('non-JSON ' + txt.replace(/\s+/g, ' ').slice(0, 140)); }
+    try { return JSON.parse(txt); } catch (x) { throw new Error('non-JSON ' + txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220)); }
   } finally { clearTimeout(t); }
 }
 const clean = s => String(s || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 60);
