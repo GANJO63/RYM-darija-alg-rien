@@ -161,7 +161,7 @@ async function slidesData() {
 async function healthCheck() {
   const t = async (n, f) => { const t0 = Date.now(); try { const ok = await f(); return [n, { ok: !!ok, ms: Date.now() - t0 }]; } catch (e) { return [n, { ok: false, ms: Date.now() - t0, error: String(e.message).slice(0, 80) }]; } };
   const r = await Promise.all([
-    t('overpass', async () => { const j = await getJSON('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent('[out:json][timeout:8];node(36.78,3.05,36.79,3.06)["tourism"];out 1;') }, 10000); return Array.isArray(j.elements); }),
+    t('overpass', async () => { const j = await getJSON('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent('[out:json][timeout:8];node(36.78,3.05,36.79,3.06)["tourism"];out 1;'), {}, 10000); return Array.isArray(j.elements); }),
     t('wikidata', async () => { const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('SELECT ?i WHERE { wd:Q3361082 wdt:P18 ?i } LIMIT 1'), { headers: { Accept: 'application/sparql-results+json' } }, 10000); return j.results.bindings.length > 0; }),
     t('wikipedia', async () => { const j = await getJSON('https://fr.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&titles=Timgad', {}, 8000); return !!j.query; }),
     t('commons', async () => { const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=200&titles=File:AlgerCasbah.jpg', {}, 8000); return Object.values(j.query.pages).some(p => p.imageinfo); })
@@ -176,7 +176,7 @@ async function itemById(id) {
   const body = 'data=' + encodeURIComponent(`[out:json][timeout:15];${typ}(${m[2]});out center tags;`);
   for (const ep of ENDPOINTS) {
     try {
-      const j = await getJSON(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }, 15000);
+      const j = await getJSON(ep + '?' + body, {}, 8000);
       const el = (j.elements || [])[0]; if (!el) return [404, { error: 'lieu introuvable' }, false];
       const it = normalize(el, 'all', new Date().toISOString());
       await withThumbs0([it]);
