@@ -132,7 +132,7 @@ async function wdImages(items) {
     items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
   } catch (e) { DBG.push('wd:' + String(e.message).slice(0, 80)); }
 }
-async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } await nameImages(items); const c3 = {}; items.forEach(i => { if (i.photo) c3[i.photo] = (c3[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && c3[i.photo] > 1) delete i.photo; }); return items; }
+async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
 async function places(q) {
   let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   let name = clean(q.q);
