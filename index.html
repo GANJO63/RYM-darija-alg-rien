@@ -1113,7 +1113,7 @@ function toggleFav(id){
 }
 function apiGet(params,cb){
   if(!API){cb('Serveur RYM indisponible : ouvre le site déployé (pas le fichier local).');return;}
-  var c=new AbortController(),t=setTimeout(function(){c.abort();},28000),u=API+'?v=6API+'?v=6&''+Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},28000),u=API+'?v=6&'+Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
   fetch(u,{signal:c.signal}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});}).then(function(x){clearTimeout(t);if(x.ok)cb(null,x.j);else cb((x.j&&x.j.error)||'Erreur du service');}).catch(function(e){clearTimeout(t);cb(e&&e.name==='AbortError'?'Délai dépassé : réessaie (connexion lente ou service saturé).':'Réseau indisponible : vérifie ta connexion.');});
 }
 /* ----- Listing live ----- */
