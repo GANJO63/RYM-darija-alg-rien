@@ -1187,6 +1187,7 @@ function placeSheetHTML(item){
   rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>Coordonnées OpenStreetMap : '+Number(item.lat).toFixed(5)+', '+Number(item.lon).toFixed(5)+'</span></div>';
   var miss=(item.missing||[]).map(function(k){return MISS[k];}).filter(Boolean);
   h+='<div class="sheet-block"><div class="sheet-block-title">'+ICONS.pin+' Informations</div>'+rows+(miss.length?'<div class="sheet-text" style="color:#6b7c70;font-size:12px;">Non renseigné : '+miss.join(', ')+'. Tarifs : non disponibles.</div>':'<div class="sheet-text" style="color:#6b7c70;font-size:12px;">Tarifs : non disponibles.</div>')+'</div>';
+  h+='<div class="sheet-block"><a class="sheet-act-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(item.name+' Algérie')+'">Voir des photos du lieu</a><a class="sheet-act-btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.lat+','+item.lon)+'">Ouvrir dans Google Maps</a></div>';
   h+='<div class="sheet-block"><button type="button" class="sheet-act-btn" id="map-btn" onclick="showMap(\''+esc(item.id)+'\')">Afficher la carte</button><div id="map-box"></div></div>';
   var ph=[];(TYPE_PHRASES[item.type==='cafe'?'restaurant':(item.type==='restaurant'||item.type==='hotel')?item.type:'monument']||[]).forEach(function(p){ph.push(p);});
   h+=phrasesBlock(ph.slice(0,3));
