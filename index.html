@@ -243,7 +243,7 @@ h1.sheet-title{margin:0}
 .global-nav .nav-ic svg{display:block}
 .verif{background:#f7f9f7;border:1px solid #e3ece4;border-radius:12px;padding:10px 12px}.verif-row{display:flex;flex-direction:column;gap:1px;padding:5px 0;border-bottom:1px solid #eaf0ea;font-size:12px}.verif-row:last-child{border-bottom:0}.verif-row b{color:#1a5c2a}.verif-row a{color:#1a5c2a;text-decoration:underline}
 .wil-tile{position:relative;overflow:hidden}.wil-tile.has-ph{min-height:84px;display:flex;align-items:flex-end;justify-content:center;color:#fff;border-color:transparent}.wil-tile.has-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wil-tile.has-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}.wil-tile .wt{position:relative;z-index:1}.wil-tile.has-ph .wt{padding-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.8)}.wil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 12px 16px}.wil-tile{background:#fff;border:1px solid #d9e8dd;border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;color:#1a5c2a;cursor:pointer}.wil-tile small{color:#6b7c70;font-weight:600}
-.wil-slider{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 12px 8px;margin:0 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wil-slider::-webkit-scrollbar{display:none}.ws-slide{position:relative;flex:0 0 78%;max-width:340px;aspect-ratio:16/10;border-radius:16px;overflow:hidden;scroll-snap-align:center;background:linear-gradient(160deg,#8fc3a4,#2d8a4e);color:#fff;display:flex;align-items:flex-end;cursor:pointer}.ws-slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ws-slide::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 60%)}.ws-t{position:relative;z-index:1;padding:10px 14px;font-weight:700;font-size:18px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.6)}.ws-t small{display:block;font-size:11px;font-weight:600;opacity:.92}
+.hero-track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hero-track::-webkit-scrollbar{display:none}.hs{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative}.hero-overlay,.hero-text{pointer-events:none}.hero-wil{position:absolute;top:12px;left:12px;z-index:2;background:rgba(26,46,30,.55);color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;font-family:'Baloo 2',cursive;cursor:pointer}.hero-dots{position:absolute;top:19px;right:14px;z-index:2;display:flex;gap:5px;pointer-events:none}.hero-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}.hero-dots i.on{background:#fff}
 .live-form{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px 12px}.live-form select,.live-form input{flex:1 1 140px;border:1px solid #d9e8dd;border-radius:10px;padding:10px;font-family:'Fredoka',sans-serif;font-size:14px;background:#fff}.live-go{flex:1 1 100%;border:0;border-radius:999px;background:#2d8a4e;color:#fff;padding:11px;font-family:'Baloo 2',cursive;font-weight:700;font-size:14px;cursor:pointer}
 .live-attr{margin:12px 14px;font-size:11.5px;color:#5b6d61}.sheet-ar{font-size:18px;color:#1a5c2a;margin:2px 0}.photo-credit-line{font-size:11px;color:#5b6d61;padding:6px 12px}.sheet-body a,.verif a{color:#1a5c2a;text-decoration:underline}
 </style>
@@ -256,24 +256,24 @@ h1.sheet-title{margin:0}
 <div id="view-accueil" class="view active">
   <div class="tour-scroll">
     <div class="hero">
-      <div class="photo-slot">
+      <div class="hero-track" id="hero-track"><div class="hs"><div class="photo-slot">
         <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Baie_de_B%C3%A9jaia.jpg?width=1280" alt="Littoral de Béjaïa, Algérie" loading="eager" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
         <div class="photo-fallback"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M3 18l6-9 4 5 2-3 6 7H3z" fill="#fff" fill-opacity="0.9"/><circle cx="7" cy="7" r="2" fill="#fff" fill-opacity="0.9"/></svg><span>Littoral de Béjaïa</span></div>
-      </div>
+      </div></div></div>
       <div class="hero-overlay"></div>
       <div class="hero-text">
         <span class="hero-eyebrow">Marhba bikoum</span>
         <h1 class="hero-title">L'Algérie se découvre,<br>se parle et se vit.</h1>
         <p class="hero-sub">Votre prochaine aventure commence ici.</p>
       </div>
+      <button type="button" class="hero-wil" id="hero-wil" onclick="heroOpen()" hidden></button>
+      <div class="hero-dots" id="hero-dots"></div>
     </div>
     <div class="search-bar">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><circle cx="11" cy="11" r="7" stroke="#2d8a4e" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#2d8a4e" stroke-width="2" stroke-linecap="round"/></svg>
       <input type="text" id="search-input" aria-label="Rechercher une ville, un lieu, un restaurant" enterkeyhint="search" placeholder="Wilaya ou nom d'un lieu…" oninput="doSearch(this.value)">
     </div>
     <div class="search-results" id="search-results"></div>
-    <div class="sec-title">Découvrir une wilaya</div>
-    <div class="wil-slider" id="wil-slider" aria-label="Wilayas à découvrir"></div>
     <div class="cat-grid" id="cat-grid"></div>
     <div class="sec-title">Les 58 wilayas</div>
     <div class="wil-grid" id="dest-grid"></div>
@@ -1158,20 +1158,22 @@ function wilCodeOf(item){if(item.wil)return item.wil;for(var i=0;i<WILAYAS.lengt
 function wilPhotoSlot(item,ic){var c=wilCodeOf(item),p=WPHOTOS&&WPHOTOS[c];if(!p)return '';var wn=esc(item.city||wilName(c));return '<div class="photo-slot"><img src="'+esc(p.photo)+'" alt="Photo de la wilaya de '+wn+' (pas une photo de ce lieu)" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="photo-fallback">'+ICONS[ic]+'<span>'+esc(item.name)+'</span></div><span class="photo-credit">Wilaya de '+wn+'</span></div>';}
 function wilSheetPhoto(item,ph){var c=wilCodeOf(item),w=WPHOTOS&&WPHOTOS[c],u=w&&safeUrl(w.photo);if(!u)return;var wn=esc(item.city||wilName(c)),lk=w.file?safeUrl('https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(String(w.file).replace(/ /g,'_'))):'';ph.innerHTML='<div class="photo-slot"><img src="'+esc(u)+'" alt="Photo de la wilaya de '+wn+'" decoding="async" onerror="this.style.display=\'none\'"></div><div class="photo-credit-line">Photo de la wilaya de '+wn+' (illustration : pas une photo de ce lieu) — '+(lk?'<a href="'+esc(lk)+'" target="_blank" rel="noopener">Wikimedia Commons</a> : auteur et licence sur la page du fichier':'Wikimedia Commons')+'</div>';}
 /* ===== Slider aléatoire des wilayas (accueil) ===== */
-var WS_LIST=null,wsPause=0,wsTimer=null;
+var HS_LIST=[],hsPause=0,hsIdx=0;
 function wsShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function wsSlideHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="ws-slide" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.remove();">':'')+'<span class="ws-t"><small>Wilaya '+w[0]+'</small>'+esc(w[1])+'</span></div>';}
-function renderWilSlider(){var el=document.getElementById('wil-slider');if(!el)return;if(!WS_LIST)WS_LIST=wsShuffle(WILAYAS).slice(0,12);var x=el.scrollLeft;el.innerHTML=WS_LIST.map(wsSlideHTML).join('');el.scrollLeft=x;}
-function startWilSlider(){
-  var el=document.getElementById('wil-slider');if(!el)return;renderWilSlider();
-  var n=0,iv=setInterval(function(){n++;if(WPHOTOS&&Object.keys(WPHOTOS).length){clearInterval(iv);renderWilSlider();}else if(n>24)clearInterval(iv);},500);
-  ['pointerdown','wheel','focusin'].forEach(function(ev){el.addEventListener(ev,function(){wsPause=Date.now()+6000;},{passive:true});});
+function hsBuild(){var el=document.getElementById('hero-track');if(!el||!WPHOTOS)return;var l=WILAYAS.filter(function(w){return WPHOTOS[w[0]]&&WPHOTOS[w[0]].photo;});if(!l.length)return;HS_LIST=wsShuffle(l).slice(0,10);
+  el.innerHTML=HS_LIST.map(function(w,i){var p=WPHOTOS[w[0]],f=p.file?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(String(p.file).replace(/ /g,'_'))+'?width=1280':p.photo;return '<div class="hs"><div class="photo-slot"><img src="'+esc(f)+'" alt="Wilaya de '+esc(w[1])+'" loading="'+(i?'lazy':'eager')+'" decoding="async"></div></div>';}).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('img'),function(im,i){im.addEventListener('error',function(){if(im.dataset.f){im.style.display='none';return;}im.dataset.f=1;im.src=WPHOTOS[HS_LIST[i][0]].photo;});});
+  el.scrollLeft=0;document.getElementById('hero-dots').innerHTML=HS_LIST.map(function(){return '<i></i>';}).join('');hsMark();}
+function hsMark(){var el=document.getElementById('hero-track');if(!el||!HS_LIST.length)return;hsIdx=Math.max(0,Math.min(HS_LIST.length-1,Math.round(el.scrollLeft/(el.clientWidth||1))));var c=HS_LIST[hsIdx],b=document.getElementById('hero-wil');if(b){b.hidden=false;b.textContent='Wilaya '+c[0]+' · '+c[1];}var d=document.querySelectorAll('#hero-dots i');for(var i=0;i<d.length;i++)d[i].className=i===hsIdx?'on':'';}
+function heroOpen(){if(HS_LIST[hsIdx])openWilaya(HS_LIST[hsIdx][0]);}
+function startHeroSlider(){
+  var el=document.getElementById('hero-track');if(!el)return;var has=function(){return WPHOTOS&&Object.keys(WPHOTOS).length;};
+  if(has())hsBuild();else{var n=0,iv=setInterval(function(){n++;if(has()){clearInterval(iv);hsBuild();}else if(n>24)clearInterval(iv);},500);}
+  var t;el.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(hsMark,80);},{passive:true});
+  ['pointerdown','wheel','focusin'].forEach(function(ev){el.addEventListener(ev,function(){hsPause=Date.now()+6000;},{passive:true});});
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  clearInterval(wsTimer);wsTimer=setInterval(function(){
-    var v=document.getElementById('view-accueil');if(document.hidden||Date.now()<wsPause||!v||!v.classList.contains('active'))return;
-    var s=el.querySelector('.ws-slide');if(!s)return;
-    if(el.scrollLeft+el.clientWidth>=el.scrollWidth-6)el.scrollTo({left:0,behavior:'smooth'});else el.scrollBy({left:s.offsetWidth+10,behavior:'smooth'});
-  },3500);
+  setInterval(function(){var v=document.getElementById('view-accueil');if(document.hidden||Date.now()<hsPause||!v||!v.classList.contains('active')||HS_LIST.length<2)return;
+    if(hsIdx>=HS_LIST.length-1)el.scrollTo({left:0,behavior:'smooth'});else el.scrollBy({left:el.clientWidth,behavior:'smooth'});},4000);
 }
 function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
 function renderDestGrid(id){var h='';WILAYAS.forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;
@@ -1270,7 +1272,7 @@ function renderCredits(){
 
 ALL_ITEMS.forEach(function(i){if(/^[rh]\d$/.test(i.id)&&i.id!=='h1')i.demo=true;delete i.budget;});
 loadState();updateStreak();updateProfile();renderHome();
-renderCatGrid('cat-grid');renderCatGrid('cat-grid-2');renderDestGrid('dest-grid');renderDestGrid('dest-grid-2');startWilSlider();renderPlaces();renderActs();
+renderCatGrid('cat-grid');renderCatGrid('cat-grid-2');renderDestGrid('dest-grid');renderDestGrid('dest-grid-2');startHeroSlider();renderPlaces();renderActs();
 a11yScan();
 (function(){
   var s=parseHash();
