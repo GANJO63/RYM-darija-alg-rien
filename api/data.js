@@ -90,6 +90,16 @@ async function wikidataPlaces(cat, wil, name, limit, now) {
   }));
   return out;
 }
+async function geoPhotos(items) {
+  const todo = items.filter(i => !i.photo && i.lat && i.lon).slice(0, 30);
+  await Promise.all(todo.map(async i => {
+    try {
+      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggscoord=' + i.lat + '%7C' + i.lon + '&ggsradius=100&ggsnamespace=6&ggslimit=6&prop=imageinfo&iiprop=url&iiurlwidth=480', {}, 7000);
+      const pg = Object.values((j.query && j.query.pages) || {}).filter(x => /\.jpe?g$/i.test(x.title || '') && !BAD.test(x.title) && x.imageinfo && x.imageinfo[0] && x.imageinfo[0].thumburl).sort((a, b) => (a.index || 0) - (b.index || 0))[0];
+      if (pg) { i.photo = pg.imageinfo[0].thumburl; i.photoNear = true; }
+    } catch (e) { /* rien */ }
+  }));
+}
 async function wdImages(items) {
   const ids = [...new Set(items.filter(i => !i.photo && /^Q\d+$/.test(i.wikidata || '')).map(i => i.wikidata))].slice(0, 120);
   if (!ids.length) return;
@@ -101,7 +111,7 @@ async function wdImages(items) {
     items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
   } catch (e) { /* pas de photo */ }
 }
-async function withThumbs(items) { await wdImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (!ph.length) return items; const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); return items; }
+async function withThumbs(items) { await wdImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } await geoPhotos(items); const c2 = {}; items.forEach(i => { if (i.photoNear) c2[i.photo] = (c2[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photoNear && c2[i.photo] > 1) { delete i.photo; delete i.photoNear; } }); return items; }
 async function places(q) {
   const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   const name = clean(q.q);
@@ -126,6 +136,7 @@ async function places(q) {
   return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true, detail: errs }];
 }
 const fp = u => String(u || '').replace(/^http:/, 'https:') + (String(u).includes('?') ? '&' : '?') + 'width=520';
+const BAD = /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i;
 const fileOf = u => { const m = /Special:FilePath\/([^?]+)/.exec(String(u || '')); if (!m) return ''; try { return decodeURIComponent(m[1]).replace(/_/g, ' '); } catch (e) { return ''; } };
 async function thumbs(urls, w) {
   const names = [...new Set(urls.map(fileOf).filter(Boolean))], map = {};
