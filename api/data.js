@@ -119,10 +119,18 @@ async function wdImages(items) {
 }
 async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
 async function places(q) {
-  const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
-  const name = clean(q.q);
+  let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
+  let name = clean(q.q);
+  const KW = { plage: 'beach', plages: 'beach', musee: 'museum', musees: 'museum', monument: 'monument', monuments: 'monument', parc: 'park', parcs: 'park', restaurant: 'restaurant', restaurants: 'restaurant', cafe: 'cafe', cafes: 'cafe', hotel: 'hotel', hotels: 'hotel', site: 'archaeo', sites: 'archaeo' };
+  const kw = KW[norm(name)]; if (!wil && kw && CAT[kw]) { cat = kw; name = ''; }
   if (cat !== 'all' && !CAT[cat]) return [400, { error: 'categorie inconnue' }];
-  if (!wil && name.length < 3) return [400, { error: 'choisir une wilaya ou saisir au moins 3 lettres' }];
+  if (!wil && name.length < 3 && cat === 'all') return [400, { error: 'choisir une wilaya ou saisir au moins 3 lettres' }];
+  if (!wil && !name) {
+    try {
+      const nowN = new Date().toISOString(), w = await wikidataPlaces(cat, '', '', Math.min(parseInt(q.limit, 10) || 60, 100), nowN), items = await withThumbs(dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr')));
+      return [200, { items, count: items.length, rejected: 0, duplicates: w.length - items.length, truncated: false, fetchedAt: nowN, source: 'Wikidata', national: true, attribution: 'Wikidata (CC0)' }, true];
+    } catch (e) { return [503, { error: 'service saturé, réessayez dans une minute', retry: true }]; }
+  }
   const limit = Math.min(parseInt(q.limit, 10) || 60, 100);
   let lastErr; const errs = [];
   const now = new Date().toISOString(), qs = build(cat, wil, name, limit);
