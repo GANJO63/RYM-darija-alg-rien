@@ -403,7 +403,7 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
                     </div>
                     <div class="stat-box">
                         <div class="stat-val" id="prof-cours">0</div>
-                        <div style="font-size:11px;color:#666;">📚 Cours (sur 10)</div>
+                        <div style="font-size:11px;color:#666;">Cours (sur 10)</div>
                     </div>
                     <div class="stat-box">
                         <div class="stat-val" id="prof-streak">0</div>
@@ -723,7 +723,7 @@ function selectCourse(idx,fromNav){
   if(!fromNav)pushNav({v:'darija',k:'c'+idx});
 }
 function renderTabs(){
-  var names=['📚 Cours','🃏 Cartes','🎮 QCM','📝 Phrase','✍️ Mots'],h='';
+  var names=['Cours','Cartes','QCM','Phrase','Mots'],h='';
   names.forEach(function(n,i){h+='<button type="button" role="tab" aria-selected="'+(i===0)+'" class="tab'+(i===0?' active':'')+'" onclick="switchTab(this,'+i+')">'+n+'</button>';});
   var t=document.getElementById('tabs');t.setAttribute('role','tablist');t.innerHTML=h;renderCours();
 }
