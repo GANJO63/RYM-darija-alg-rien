@@ -1216,9 +1216,9 @@ function initHeroSlider(){
 var WPHOTOS=null;
 function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
 function renderDestGrid(id){var h='';WILAYAS.forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;
-  if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph2')||'null');}catch(e){}
+  if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph3')||'null');}catch(e){}
     if(c&&c.t&&Date.now()-c.t<6048e5&&c.w&&Object.keys(c.w).length){WPHOTOS=c.w;renderDestGrid(id);return;}
-    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph2',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;WILAYAS.forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
+    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph3',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;WILAYAS.forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
 }
 function renderPlaces(){}function renderActs(){}
 /* ----- Recherche (accueil) ----- */
@@ -1287,7 +1287,7 @@ var leafletState=0;
 function loadLeaflet(cb){
   if(window.L){cb();return;}
   var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
-  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=cb;s.onerror=function(){cb('err');};document.head.appendChild(s);
+  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=function(){cb();};s.onerror=function(){cb('err');};document.head.appendChild(s);
 }
 function showMap(id){
   var it=byId(id),box=document.getElementById('map-box');if(!it||!box)return;
