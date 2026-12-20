@@ -56,7 +56,7 @@ function normalize(el, cat, now) {
     addr, phone: t.phone || t['contact:phone'] || '', website: t.website || t['contact:website'] || '',
     hours: t.opening_hours || '', wikidata: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '',
     wikipedia: t.wikipedia || '', commons: /^File:/.test(t.wikimedia_commons || '') ? t.wikimedia_commons : '',
-    osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`, source: 'OpenStreetMap', fetchedAt: now
+    photo: /^File:/.test(t.wikimedia_commons || '') ? fp('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(t.wikimedia_commons.slice(5))) : '', osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`, source: 'OpenStreetMap', fetchedAt: now
   };
   // validation avant publication : nom + coordonnées obligatoires
   const miss = []; if (!name) miss.push('name'); if (typeof lat !== 'number' || typeof lon !== 'number') miss.push('coords');
@@ -67,7 +67,7 @@ function dedupe(list) {
   const out = [];
   for (const a of list) {
     const d = out.find(b => norm(b.name) === norm(a.name) && dist(a, b) < 150);
-    if (d) { for (const k of ['addr', 'phone', 'website', 'hours', 'wikidata', 'wikipedia', 'commons', 'nameAr']) if (!d[k] && a[k]) d[k] = a[k]; d.dups = (d.dups || 0) + 1; }
+    if (d) { for (const k of ['addr', 'phone', 'website', 'hours', 'wikidata', 'wikipedia', 'commons', 'nameAr', 'photo']) if (!d[k] && a[k]) d[k] = a[k]; d.dups = (d.dups || 0) + 1; }
     else out.push(a);
   }
   return out;
@@ -80,12 +80,12 @@ async function wikidataPlaces(cat, wil, name, limit, now) {
     const cls = WDC[c].map(x => 'wd:' + x).join(' ');
     const scope = wil ? `?w wdt:P300 "DZ-${wil}". ?p wdt:P131* ?w.` : '?p wdt:P17 wd:Q262.';
     const flt = name ? `FILTER(CONTAINS(LCASE(STR(?pLabel)),"${name.toLowerCase()}"))` : '';
-    const q = `SELECT DISTINCT ?p ?pLabel ?ar ?c ?t WHERE { VALUES ?t { ${cls} } ${scope} ?p wdt:P31/wdt:P279* ?t. ?p wdt:P625 ?c. OPTIONAL { ?p rdfs:label ?ar FILTER(LANG(?ar)="ar") } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } ${flt} } LIMIT ${limit}`;
+    const q = `SELECT DISTINCT ?p ?pLabel ?ar ?c ?t ?img WHERE { VALUES ?t { ${cls} } ${scope} ?p wdt:P31/wdt:P279* ?t. ?p wdt:P625 ?c. OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p rdfs:label ?ar FILTER(LANG(?ar)="ar") } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } ${flt} } LIMIT ${limit}`;
     const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 20000);
     for (const b of j.results.bindings) {
       const m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value), id = b.p.value.split('/').pop(), nm = b.pLabel.value;
       if (!m || /^Q\d+$/.test(nm)) continue;
-      out.push({ id: 'wd:' + id, cat: c, name: nm, nameAr: b.ar ? b.ar.value : '', lat: +m[2], lon: +m[1], addr: '', phone: '', website: '', hours: '', wikidata: id, wikipedia: '', commons: '', osmUrl: 'https://www.wikidata.org/wiki/' + id, source: 'Wikidata', fetchedAt: now, valid: true, missing: ['addr', 'phone', 'website', 'hours'] });
+      out.push({ id: 'wd:' + id, cat: c, name: nm, nameAr: b.ar ? b.ar.value : '', lat: +m[2], lon: +m[1], addr: '', phone: '', website: '', hours: '', wikidata: id, wikipedia: '', commons: '', photo: b.img ? fp(b.img.value) : '', osmUrl: 'https://www.wikidata.org/wiki/' + id, source: 'Wikidata', fetchedAt: now, valid: true, missing: ['addr', 'phone', 'website', 'hours'] });
     }
   }));
   return out;
@@ -112,6 +112,16 @@ async function places(q) {
   } catch (e) { errs.push('wikidata: ' + (e.message || e.name)); lastErr = e; }
   const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');
   return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true, detail: errs }];
+}
+const fp = u => String(u || '').replace(/^http:/, 'https:') + (String(u).includes('?') ? '&' : '?') + 'width=520';
+async function wilayaPhotos() {
+  const q = 'SELECT ?code ?img ?ci WHERE { ?w wdt:P300 ?code. FILTER(STRSTARTS(?code,"DZ-")) OPTIONAL{?w wdt:P18 ?img} OPTIONAL{?w wdt:P36 ?cap. ?cap wdt:P18 ?ci} }';
+  const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 20000), out = {};
+  for (const b of j.results.bindings) {
+    const c = b.code.value.slice(3), u = (b.img && b.img.value) || (b.ci && b.ci.value);
+    if (/^(0[1-9]|[1-4]\d|5[0-8])$/.test(c) && u && !out[c]) out[c] = { photo: fp(u), source: 'Wikimedia Commons via Wikidata' };
+  }
+  return out;
 }
 const FREE = /^(CC0|CC BY|CC BY-SA|Public domain|PD)/i;
 async function enrich(q) {
@@ -150,6 +160,7 @@ module.exports = async (req, res) => {
     const q = req.query || {};
     if (q.op === 'places') { const [c, o, cache] = await places(q); return send(c, o, cache); }
     if (q.op === 'enrich') { const [c, o, cache] = await enrich(q); return send(c, o, cache); }
+    if (q.op === 'wilayas') { const w = await wilayaPhotos(); return send(200, { wilayas: w, count: Object.keys(w).length, fetchedAt: new Date().toISOString(), attribution: 'Wikimedia Commons (licences libres) via Wikidata' }, true); }
     if (q.op === 'health') return send(200, { ok: true, sources: { overpass: 'aucune clé requise', wikidata: 'aucune clé requise', wikipedia: 'aucune clé requise', commons: 'aucune clé requise', google: 'non utilisé (payant)' }, time: new Date().toISOString() });
     return send(400, { error: 'op inconnue' });
   } catch (e) { return send(500, { error: 'erreur serveur' }); }

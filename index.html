@@ -242,7 +242,7 @@ h1.sheet-title{margin:0}
 .legal-tabs{flex-wrap:wrap}
 .global-nav .nav-ic svg{display:block}
 .verif{background:#f7f9f7;border:1px solid #e3ece4;border-radius:12px;padding:10px 12px}.verif-row{display:flex;flex-direction:column;gap:1px;padding:5px 0;border-bottom:1px solid #eaf0ea;font-size:12px}.verif-row:last-child{border-bottom:0}.verif-row b{color:#1a5c2a}.verif-row a{color:#1a5c2a;text-decoration:underline}
-.wil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 12px 16px}.wil-tile{background:#fff;border:1px solid #d9e8dd;border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;color:#1a5c2a;cursor:pointer}.wil-tile small{color:#6b7c70;font-weight:600}
+.wil-tile{position:relative;overflow:hidden}.wil-tile.has-ph{min-height:84px;display:flex;align-items:flex-end;justify-content:center;color:#fff;border-color:transparent}.wil-tile.has-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wil-tile.has-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}.wil-tile .wt{position:relative;z-index:1}.wil-tile.has-ph .wt{padding-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.8)}.wil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 12px 16px}.wil-tile{background:#fff;border:1px solid #d9e8dd;border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;color:#1a5c2a;cursor:pointer}.wil-tile small{color:#6b7c70;font-weight:600}
 .live-form{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px 12px}.live-form select,.live-form input{flex:1 1 140px;border:1px solid #d9e8dd;border-radius:10px;padding:10px;font-family:'Fredoka',sans-serif;font-size:14px;background:#fff}.live-go{flex:1 1 100%;border:0;border-radius:999px;background:#2d8a4e;color:#fff;padding:11px;font-family:'Baloo 2',cursive;font-weight:700;font-size:14px;cursor:pointer}
 .live-attr{margin:12px 14px;font-size:11.5px;color:#5b6d61}.sheet-ar{font-size:18px;color:#1a5c2a;margin:2px 0}.photo-credit-line{font-size:11px;color:#5b6d61;padding:6px 12px}.sheet-body a,.verif a{color:#1a5c2a;text-decoration:underline}
 </style>
@@ -397,7 +397,7 @@ h1.sheet-title{margin:0}
       <p style="margin-top:10px;">Les fonctions « pas encore disponibles » ne sont pas simulées : elles seront ajoutées plus tard.</p>
     </div>
     <div id="legal-credits" class="legal-body" style="display:none;">
-      <p class="cred-intro">Photographies : Wikimedia Commons. Auteur — licence pour chaque image.</p>
+      <p class="cred-intro">Photographies des wilayas et des lieux : Wikimedia Commons (contenus sous licences libres), liées via Wikidata. L’auteur et la licence de chaque image figurent dans la fiche du lieu.</p>
       <div id="credits-list"></div>
     </div>
   </div>
@@ -1149,7 +1149,13 @@ function cardHTML(item,sizeClass){
     '<button type="button" class="fav-heart'+(fav?' active':'')+'" data-id="'+esc(item.id)+'" data-name="'+nm+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Retirer des favoris : ':'Ajouter aux favoris : ')+nm+'" onclick="event.stopPropagation();toggleFav(\''+esc(item.id)+'\')">'+ICONS.heart+'</button>'+ph+
     '<div class="rest-body"><span class="rest-tag">'+typeLabel(item.type)+'</span><div class="rest-name">'+nm+'</div><div class="rest-city">'+esc(item.city||item.addr||'')+'</div></div></div>';
 }
-function renderDestGrid(id){var h='';WILAYAS.forEach(function(w){h+='<div class="wil-tile" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')"><small>'+w[0]+'</small><br>'+w[1]+'</div>';});var el=document.getElementById(id);if(el)el.innerHTML=h;}
+var WPHOTOS=null;
+function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
+function renderDestGrid(id){var h='';WILAYAS.forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;
+  if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph')||'null');}catch(e){}
+    if(c&&c.t&&Date.now()-c.t<6048e5&&c.w&&Object.keys(c.w).length){WPHOTOS=c.w;renderDestGrid(id);return;}
+    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;WILAYAS.forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
+}
 function renderPlaces(){}function renderActs(){}
 /* ----- Recherche (accueil) ----- */
 function doSearch(q){
