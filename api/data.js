@@ -106,6 +106,21 @@ async function wikiImages(items) {
     } catch (e) { DBG.push('wp:' + String(e.message).slice(0, 80)); }
   }));
 }
+const GEN = new Set('fort fontaine citadelle mosquee mosque palais musee monument monuments tombeau mausolee place porte bordj chateau ruines ruine plage plages parc site statue memorial cafe restaurant hotel hammam marabout zaouia zawiya jardin pont barrage grotte cimetiere eglise cathedrale gare phare theatre stade ancien ancienne vieux vieille grand grande petit petite sidi saint sainte village centre cite'.split(' '));
+async function nameImages(items) {
+  const todo = items.filter(i => !i.photo && i.name).map(i => {
+    const toks = norm2(i.name).split(' ').filter(t => t.length >= 4 && !GEN.has(t));
+    return { i, toks };
+  }).filter(x => x.toks.length).slice(0, 30);
+  await Promise.all(todo.map(async ({ i, toks }) => {
+    try {
+      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=' + encodeURIComponent(i.name.replace(/["()]/g, ' ') + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url&iiurlwidth=480', {}, 7000);
+      const pg = Object.values((j.query && j.query.pages) || {}).filter(x => /\.jpe?g$/i.test(x.title || '') && !BAD.test(x.title) && x.imageinfo && x.imageinfo[0] && x.imageinfo[0].thumburl && toks.every(t => norm2(x.title).includes(t))).sort((a, b) => (a.index || 0) - (b.index || 0))[0];
+      if (pg) i.photo = pg.imageinfo[0].thumburl;
+    } catch (e) { DBG.push('nm:' + String(e.message).slice(0, 60)); }
+  }));
+}
+const norm2 = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 async function wdImages(items) {
   const ids = [...new Set(items.filter(i => !i.photo && /^Q\d+$/.test(i.wikidata || '')).map(i => i.wikidata))].slice(0, 120);
   if (!ids.length) return;
@@ -117,7 +132,7 @@ async function wdImages(items) {
     items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
   } catch (e) { DBG.push('wd:' + String(e.message).slice(0, 80)); }
 }
-async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
+async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } await nameImages(items); const c3 = {}; items.forEach(i => { if (i.photo) c3[i.photo] = (c3[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && c3[i.photo] > 1) delete i.photo; }); return items; }
 async function places(q) {
   let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   let name = clean(q.q);
