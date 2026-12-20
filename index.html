@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#2d8a4e"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Fredoka:wght@400;500;600&display=swap"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#2d8a4e"><link rel="apple-touch-icon" href="/icon-192.png">
 <title>RYM — Algérie Tourisme &amp; Darija</title>
 <meta name="claude:search" content="Prototype de RYM, plateforme touristique sur l'Algérie (type Tripadvisor) avec module d'apprentissage de la darija intégré. Accueil touristique avec destinations, restaurants et activités, navigation par onglets Accueil/Explorer/Darija/Favoris/Profil, et application complète de darija algérienne (10 cours, cartes, QCM, phrases, tuteur IA).">
 <style>
@@ -15,6 +15,15 @@
 .nav-btn.active{color:#2d8a4e}
 .tour-scroll{padding-bottom:84px;overflow-y:auto;flex:1}
 .hero{position:relative;margin:12px;border-radius:20px;overflow:hidden;aspect-ratio:4/3;max-height:340px;background:linear-gradient(160deg,#bcd9c8,#6fa988 55%,#2d6a46)}
+.hs{position:absolute;inset:0;touch-action:pan-y;cursor:pointer}.hs-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#eef6f0;font-size:12px}
+.hs-sl{position:absolute;inset:0;opacity:0;transition:opacity .5s;pointer-events:none}.hs-sl.on{opacity:1;pointer-events:auto}.hs-sl img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-overlay,.hero-text{pointer-events:none}
+.hs-cap{position:absolute;top:12px;left:12px;z-index:3;background:rgba(26,46,30,.72);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:600 12px 'Fredoka',sans-serif;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hs-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#1a3a28;font-size:18px;line-height:1;cursor:pointer}.hs-prev{left:8px}.hs-next{right:8px}
+.hs-dots{position:absolute;top:16px;right:12px;z-index:3;display:flex;gap:4px;max-width:30%;flex-wrap:wrap;justify-content:flex-end}.hs-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.5);cursor:pointer}.hs-dots button.on{background:#fff}
+.hs-credit{position:absolute;right:10px;bottom:6px;z-index:3;font-size:9.5px;color:#e4f0e8;opacity:.85;max-width:55%;text-align:right;text-shadow:0 1px 2px #000}.hs-credit a{color:#e4f0e8}
+.sheet-hero.nophoto{aspect-ratio:auto;max-height:none;min-height:0}.sheet-hero.nophoto #sheet-photo .photo-slot{height:90px}
+.dest-hub{margin:8px 12px 4px;display:flex;gap:8px;align-items:center}.dest-hub img{width:72px;height:54px;border-radius:10px;object-fit:cover}.dest-hub h2{font-family:'Baloo 2',cursive;font-size:20px;margin:0}.dest-note{margin:6px 12px;font-size:11.5px;color:#6b7c70}
 .hero-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#eef6f0;font-size:12px;font-weight:600;text-align:center;padding:12px}
 .hero-overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(26,46,30,0.88) 0%,rgba(26,46,30,0.25) 55%,rgba(26,46,30,0) 78%)}
 .hero-text{position:absolute;left:0;right:0;bottom:0;padding:18px}
@@ -255,10 +264,7 @@ h1.sheet-title{margin:0}
 <div id="view-accueil" class="view active">
   <div class="tour-scroll">
     <div class="hero">
-      <div class="photo-slot">
-        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Baie_de_B%C3%A9jaia.jpg?width=1280" alt="Littoral de Béjaïa, Algérie" loading="eager" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-        <div class="photo-fallback"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M3 18l6-9 4 5 2-3 6 7H3z" fill="#fff" fill-opacity="0.9"/><circle cx="7" cy="7" r="2" fill="#fff" fill-opacity="0.9"/></svg><span>Littoral de Béjaïa</span></div>
-      </div>
+      <div class="hs" id="hs" role="region" aria-roledescription="carrousel" aria-label="Destinations d'Algérie"><div class="hs-fallback">Chargement des destinations…</div></div>
       <div class="hero-overlay"></div>
       <div class="hero-text">
         <span class="hero-eyebrow">Marhba bikoum</span>
@@ -272,7 +278,7 @@ h1.sheet-title{margin:0}
     </div>
     <div class="search-results" id="search-results"></div>
     <div class="cat-grid" id="cat-grid"></div>
-    <div class="sec-title">Les 58 wilayas</div>
+    <div class="sec-title">Les wilayas</div><div class="dest-note">La loi du 4 avril 2026 porte l'Algérie à 69 wilayas (nouvelles : Aflou, El Abiodh Sidi Cheikh, El Aricha, El Kantara, Barika, Bou Saâda, Bir El Ater, Ksar El Boukhari, Ksar Chellala, Aïn Oussara, Messaad). Pendant la transition jusqu'au 31 décembre 2026, les données ouvertes suivent encore les 58 wilayas d'origine.</div>
     <div class="wil-grid" id="dest-grid"></div>
     <div class="cta-darija" id="cta-darija">
       <div class="cta-ic">D</div>
@@ -290,7 +296,7 @@ h1.sheet-title{margin:0}
   <div class="tour-scroll">
     <div class="sec-title" style="margin-top:16px;">Explorer par catégorie</div>
     <div class="cat-grid" id="cat-grid-2"></div>
-    <div class="sec-title">Les 58 wilayas</div>
+    <div class="sec-title">Les wilayas</div>
     <div class="wil-grid" id="dest-grid-2"></div>
     <div class="legal-foot"><a onclick="openLegal('mentions')">Mentions légales</a><span>&middot;</span><a onclick="openLegal('credits')">Crédits photos</a><span>&middot;</span><a onclick="openLegal('about')">À propos</a></div>
   </div>
@@ -937,7 +943,8 @@ function restoreNav(s){
   restoring=true;
   try{
     s=s||{v:'accueil'};var v=s.v,k=s.k;
-    if(v==='sheet'&&byId(k)){showSheet(k);}
+    if(v==='sheet'&&k&&!byId(k)&&/^osm:[nwr]\d+$/.test(k)){showView('sheet');document.getElementById('sheet-scroll').innerHTML='<div class="listing-empty" style="margin:20px">Chargement de la fiche…</div>';apiGet({op:'item',id:k},function(err,d){if(err||!d||!d.item){document.getElementById('sheet-scroll').innerHTML='<div class="listing-empty" style="margin:20px">Fiche introuvable. <button type="button" class="chip on" onclick="showView(\'accueil\')">Accueil</button></div>';return;}var it=d.item;it.type=it.cat;ALL_ITEMS.push(it);showSheet(k);});}
+    else if(v==='sheet'&&byId(k)){showSheet(k);}
     else if(v==='listing'&&k&&k.indexOf('l~')===0){var P=k.split('~');live={cat:P[1]||'monument',wil:P[2]||'',q:decodeURIComponent(P[3]||'')};showLive();}
     else if(v==='legal'){showLegal(k||'mentions');}
     else if(v==='darija'){
@@ -1004,7 +1011,7 @@ function sheetBack(){goBack(function(){showView(sheetReturnView||'accueil');});}
 function openItinerary(id){var it=byId(id);if(it)window.open(mapsUrl(it),'_blank','noopener');}
 function shareItem(id){
   var it=byId(id);if(!it)return;
-  var url=location.href.split('#')[0]+'',data={title:it.name+' — RYM',text:it.name+(it.city&&it.city?' ('+it.city+')':'')+' sur RYM',url:url};
+  var url=location.href.split('#')[0]+'#sheet:'+encodeURIComponent(id),data={title:it.name+' — RYM',text:it.name+(it.city&&it.city?' ('+it.city+')':'')+' sur RYM',url:url};
   if(navigator.share){navigator.share(data).catch(function(){});return;}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('Lien copié.');},function(){toast('Copie impossible : '+url,4000);});return;}
   toast('Lien : '+url,4000);
@@ -1113,7 +1120,8 @@ function openWilaya(code){openLive('monument',code,'');}
 function catClick(type){if(type==='darija'){switchView('darija');return;}openLive(type,'','');}
 function showLive(){
   showView('listing');
-  var h=backBtn('listBack()')+'<div class="sec-title" style="margin-top:8px;">Explorer</div><form class="live-form" onsubmit="liveGo();return false;"><label class="sr-only" for="lv-cat">Catégorie</label><select id="lv-cat"><option value="all"'+(live.cat==='all'?' selected':'')+'>Toutes catégories</option>';
+  var hub='';if(live.wil){var wp=WPHOTOS&&WPHOTOS[live.wil];hub='<div class="dest-hub">'+(wp?'<img src="'+esc(wp.photo)+'" alt="">':'')+'<h2>'+esc(wilName(live.wil))+'</h2></div><div class="chips" style="margin:4px 12px;display:flex;flex-wrap:wrap;gap:6px">';LCATS.forEach(function(c){hub+='<button type="button" class="chip'+(live.cat===c[0]?' on':'')+'" onclick="openLive(\''+c[0]+'\',\''+live.wil+'\',\'\')">'+c[1]+'</button>';});hub+='</div>';}
+  var h=backBtn('listBack()')+hub+'<div class="sec-title" style="margin-top:8px;">Explorer</div><form class="live-form" onsubmit="liveGo();return false;"><label class="sr-only" for="lv-cat">Catégorie</label><select id="lv-cat"><option value="all"'+(live.cat==='all'?' selected':'')+'>Toutes catégories</option>';
   LCATS.forEach(function(c){h+='<option value="'+c[0]+'"'+(live.cat===c[0]?' selected':'')+'>'+c[1]+'</option>';});
   h+='</select><label class="sr-only" for="lv-wil">Wilaya</label><select id="lv-wil"><option value="">Toute l’Algérie</option>';
   WILAYAS.forEach(function(w){h+='<option value="'+w[0]+'"'+(live.wil===w[0]?' selected':'')+'>'+w[0]+' · '+w[1]+'</option>';});
@@ -1125,7 +1133,7 @@ function liveGo(){live={cat:document.getElementById('lv-cat').value,wil:document
 function runLive(){
   var box=document.getElementById('live-res'),L=live;
   if(!L.wil&&L.q.length<3){box.innerHTML='<div class="listing-empty">Choisis une wilaya, ou saisis au moins 3 lettres pour chercher dans toute l’Algérie.</div>';return;}
-  var key='rym_l_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
+  var key='rym_l2_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
   if(ck&&Date.now()-ck.t<3600000){renderLive(ck.d,L);return;}
   box.innerHTML='<div class="listing-empty">Chargement des données ouvertes (quelques secondes)…</div>';
   apiGet({op:'places',cat:L.cat,wil:L.wil,q:L.q},function(err,d){
@@ -1148,6 +1156,41 @@ function cardHTML(item,sizeClass){
   return '<div class="'+sizeClass+' card-rel" role="button" tabindex="0" aria-label="'+nm+'" onclick="openSheet(\''+esc(item.id)+'\')">'+
     '<button type="button" class="fav-heart'+(fav?' active':'')+'" data-id="'+esc(item.id)+'" data-name="'+nm+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Retirer des favoris : ':'Ajouter aux favoris : ')+nm+'" onclick="event.stopPropagation();toggleFav(\''+esc(item.id)+'\')">'+ICONS.heart+'</button>'+ph+
     '<div class="rest-body"><span class="rest-tag">'+typeLabel(item.type)+'</span><div class="rest-name">'+nm+'</div><div class="rest-city">'+esc(item.city||item.addr||'')+'</div></div></div>';
+}
+
+/* ===== Slider du héro : photos validées (Commons) servies par /api/data?op=slides ===== */
+var HS={list:[],i:0,t:null,x0:null};
+function hsLoad(img){if(img&&!img.src&&img.dataset.src){img.src=img.dataset.src;}}
+function hsShow(n){var L=HS.list;if(!L.length)return;HS.i=(n+L.length)%L.length;
+  document.querySelectorAll('#hs .hs-sl').forEach(function(e,k){e.classList.toggle('on',k===HS.i);});
+  document.querySelectorAll('#hs .hs-dots button').forEach(function(e,k){e.classList.toggle('on',k===HS.i);});
+  hsLoad(document.querySelector('#hs .hs-sl:nth-child('+(HS.i+1)+') img'));
+  hsLoad(document.querySelector('#hs .hs-sl:nth-child('+(((HS.i+1)%L.length)+1)+') img'));
+  var c=document.getElementById('hs-cap');if(c)c.textContent=L[HS.i].name;
+  var cr=document.getElementById('hs-credit');if(cr)cr.innerHTML='Photo : '+esc(L[HS.i].author||'auteur inconnu')+' — '+esc(L[HS.i].license||'')+(L[HS.i].link?' — <a href="'+esc(L[HS.i].link)+'" target="_blank" rel="noopener">source</a>':'');
+}
+function hsStart(){clearInterval(HS.t);if(HS.list.length>1)HS.t=setInterval(function(){if(!document.hidden)hsShow(HS.i+1);},5000);}
+function hsOpen(){var s=HS.list[HS.i];if(s)openWilaya(s.wil);}
+function initHeroSlider(){
+  var box=document.getElementById('hs');if(!box)return;
+  apiGet({op:'slides'},function(err,d){
+    if(err||!d||!d.slides||!d.slides.length){box.innerHTML='<div class="hs-fallback">Photos indisponibles pour le moment</div>';return;}
+    HS.list=d.slides;var h='';
+    HS.list.forEach(function(sl,k){h+='<div class="hs-sl'+(k===0?' on':'')+'"><img data-src="'+esc(sl.photo)+'" alt="'+esc(sl.name)+'" decoding="async"></div>';});
+    h+='<button type="button" class="hs-cap" id="hs-cap" aria-label="Ouvrir la destination"></button><button type="button" class="hs-arr hs-prev" aria-label="Photo précédente">‹</button><button type="button" class="hs-arr hs-next" aria-label="Photo suivante">›</button><div class="hs-dots">';
+    HS.list.forEach(function(sl,k){h+='<button type="button" aria-label="Photo '+(k+1)+'"></button>';});
+    h+='</div><div class="hs-credit" id="hs-credit"></div>';
+    box.innerHTML=h;
+    box.querySelector('.hs-prev').onclick=function(e){e.stopPropagation();hsShow(HS.i-1);hsStart();};
+    box.querySelector('.hs-next').onclick=function(e){e.stopPropagation();hsShow(HS.i+1);hsStart();};
+    box.querySelectorAll('.hs-dots button').forEach(function(b,k){b.onclick=function(e){e.stopPropagation();hsShow(k);hsStart();};});
+    box.querySelector('#hs-cap').onclick=function(e){e.stopPropagation();hsOpen();};
+    box.querySelector('#hs-credit').onclick=function(e){e.stopPropagation();};
+    box.addEventListener('click',function(e){if(!e.target.closest('button,a'))hsOpen();});
+    box.addEventListener('touchstart',function(e){HS.x0=e.touches[0].clientX;},{passive:true});
+    box.addEventListener('touchend',function(e){if(HS.x0===null)return;var dx=e.changedTouches[0].clientX-HS.x0;HS.x0=null;if(Math.abs(dx)>40){hsShow(HS.i+(dx<0?1:-1));hsStart();e.preventDefault();}});
+    hsShow(0);hsStart();
+  });
 }
 var WPHOTOS=null;
 function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
@@ -1176,7 +1219,7 @@ var MISS={addr:'adresse',phone:'téléphone',website:'site Internet',hours:'hora
 function placeSheetHTML(item){
   var ic=(LCATS.filter(function(c){return c[0]===item.type;})[0]||[0,0,'pin'])[2],nm=esc(item.name);
   var hasEnr=!!(item.wikidata||item.wikipedia||item.commons);
-  var h='<div class="sheet-hero"><button type="button" class="sheet-back" aria-label="Retour" onclick="sheetBack()">←</button><div id="sheet-photo"><div class="photo-slot"><div class="photo-fallback" style="display:flex">'+ICONS[ic]+'<span>Photo non disponible</span></div></div></div></div>';
+  var h='<div class="sheet-hero'+(item.photo?'':' nophoto')+'"><button type="button" class="sheet-back" aria-label="Retour" onclick="sheetBack()">←</button><div id="sheet-photo"><div class="photo-slot"><div class="photo-fallback" style="display:flex">'+ICONS[ic]+'<span>'+nm+'</span></div></div></div></div>';
   h+='<div class="sheet-body"><h1 class="sheet-title">'+nm+'</h1>'+(item.nameAr?'<div class="sheet-ar" lang="ar" dir="rtl">'+esc(item.nameAr)+'</div>':'')+'<div class="sheet-sub">'+typeLabel(item.type)+(item.city?' — '+esc(item.city):'')+'</div>';
   h+='<div class="sheet-block"><div class="sheet-block-title">Description</div><div class="sheet-text" id="enr-desc">'+(hasEnr?'Chargement…':'Aucune description disponible (aucune notice Wikipédia liée à ce lieu dans OpenStreetMap).')+'</div></div>';
   var rows='';
@@ -1248,7 +1291,7 @@ function renderCredits(){
 
 ALL_ITEMS.forEach(function(i){if(/^[rh]\d$/.test(i.id)&&i.id!=='h1')i.demo=true;delete i.budget;});
 loadState();updateStreak();updateProfile();renderHome();
-renderCatGrid('cat-grid');renderCatGrid('cat-grid-2');renderDestGrid('dest-grid');renderDestGrid('dest-grid-2');renderPlaces();renderActs();
+initHeroSlider();renderCatGrid('cat-grid');renderCatGrid('cat-grid-2');renderDestGrid('dest-grid');renderDestGrid('dest-grid-2');renderPlaces();renderActs();
 a11yScan();
 (function(){
   var s=parseHash();

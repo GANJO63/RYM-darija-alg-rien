@@ -66,7 +66,7 @@ function normalize(el, cat, now) {
 function dedupe(list) {
   const out = [];
   for (const a of list) {
-    const d = out.find(b => norm(b.name) === norm(a.name) && dist(a, b) < 150);
+    const d = a.wikidata ? out.find(b => b.wikidata === a.wikidata) : null; // fusion uniquement sur identifiant Wikidata identique
     if (d) { for (const k of ['addr', 'phone', 'website', 'hours', 'wikidata', 'wikipedia', 'commons', 'nameAr', 'photo']) if (!d[k] && a[k]) d[k] = a[k]; d.dups = (d.dups || 0) + 1; }
     else out.push(a);
   }
@@ -106,21 +106,6 @@ async function wikiImages(items) {
     } catch (e) { DBG.push('wp:' + String(e.message).slice(0, 80)); }
   }));
 }
-const GEN = new Set('fort fontaine citadelle mosquee mosque palais musee monument monuments tombeau mausolee place porte bordj chateau ruines ruine plage plages parc site statue memorial cafe restaurant hotel hammam marabout zaouia zawiya jardin pont barrage grotte cimetiere eglise cathedrale gare phare theatre stade ancien ancienne vieux vieille grand grande petit petite sidi saint sainte village centre cite'.split(' '));
-async function nameImages(items) {
-  const todo = items.filter(i => !i.photo && i.name).map(i => {
-    const toks = norm2(i.name).split(' ').filter(t => t.length >= 4 && !GEN.has(t));
-    return { i, toks };
-  }).filter(x => x.toks.length).slice(0, 30);
-  await Promise.all(todo.map(async ({ i, toks }) => {
-    try {
-      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=' + encodeURIComponent(i.name.replace(/["()]/g, ' ') + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url&iiurlwidth=480', {}, 7000);
-      const pg = Object.values((j.query && j.query.pages) || {}).filter(x => /\.jpe?g$/i.test(x.title || '') && !BAD.test(x.title) && x.imageinfo && x.imageinfo[0] && x.imageinfo[0].thumburl && toks.every(t => norm2(x.title).includes(t))).sort((a, b) => (a.index || 0) - (b.index || 0))[0];
-      if (pg) i.photo = pg.imageinfo[0].thumburl;
-    } catch (e) { DBG.push('nm:' + String(e.message).slice(0, 60)); }
-  }));
-}
-const norm2 = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 async function wdImages(items) {
   const ids = [...new Set(items.filter(i => !i.photo && /^Q\d+$/.test(i.wikidata || '')).map(i => i.wikidata))].slice(0, 120);
   if (!ids.length) return;
@@ -132,55 +117,74 @@ async function wdImages(items) {
     items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
   } catch (e) { DBG.push('wd:' + String(e.message).slice(0, 80)); }
 }
-const CUR = {
- 'AlgerCasbah.jpg':['casbah','casbahdalger','lacasbahdalger','lacasbah'],
- "Alger-Notre-Dame-D'Afrique_Basilique.jpg":['notredamedafrique','basiliquenotredamedafrique'],
- 'Timgad,_Algeria_-_panoramio_(30).jpg':['timgad','thamugadi'],
- 'Hippo_Regius,_Africa_Proconsularis,_Algeria_-_52575435338.jpg':['hippone','hipporegius','sitearcheologiquedhippone'],
- 'Royal_Mausoleum_of_Mauretania_2014.jpg':['tombeaudelachretienne','mausoleeroyaldemauretanie','kbourroumia'],
- 'Roman_Ruins_of_Djemila_in_Sétif,_Algeria.jpg':['djemila','djemilaruines','cuicul'],
- 'Praetorium_(Lambaesis)_01.jpg':['lambese','lambaesis'],
- '28-2_Kalâa_de_Beni_Hammad_(3).jpg':['kalaadesbenihammad','kalaabenihammad'],
- 'Tipaza_archeologique_site.jpg':['tipasa','tipaza','sitearcheologiquedetipaza'],
- 'Cathédrale_du_Sacré-Coeur,_Alger.jpg':['cathedraledusacrecoeur','sacrecoeurdalger'],
- 'Murailles_de_la_Médina_de_Mansourah_datant_du_14ème_siècle.jpg':['mansourah','mansouraah'],
- 'Ketchaoua_Mosque_-_Architectural_and_Cultural_Heritage_of_the_Casbah_of_Algiers_1.jpg':['mosqueeketchaoua','ketchaoua','djamaaketchaoua'],
- 'The_Test_Garden_Hamma.jpg':['jardindessai','jardindessaidhamma','jardindessaidu hamma','jardindessaiduhamma'],
- 'Palais_des_Rais_(Es\'hine)_-_Alger.JPG':['palaisdesrais','bastion23'],
- 'La_Grande_Poste_d\'Alger.jpg':['grandeposte','grandeposted alger','grandepostedalger'],
- 'Basilique_saint_augustin_annaba_4.jpg':['basiliquesaintaugustin','basiliquesaintaugustindannaba'],
- 'Cap_Carbon_(Béjaïa).jpg':['capcarbon'],
- 'Djamaâ_El-Djazaïr_-_20240405_200416206.jpg':['djamaaeldjazair','grandemosqueedalger','mosqueedalger'],
- 'Théâtre_oran.jpg':['theatreregionaldoran','theatredoran'],
- 'Balustrade._Interieur_du_palais_Hassan_Pacha_-_Alger_-_Algérie.JPG':['darhassanpacha','palaishassanpacha'],
- 'Fonds_André_Raymond_(1925-2011)_-_Algérie_-_Alger_-_Vue_sur_une_cour_intérieure_dans_le_palais_Dar_Mustafa_Pacha_(MédiHAL_4447210).jpg':['palaismustaphapacha','darmustaphapacha'],
- 'Mosquée_de_Sidi_Abderrahmane,_Alger_c.1858.jpg':['mausoleesidiabderrahmane','mosqueesidiabderrahmane','sidiabderrahmane'],
- 'Patio_de_Dar_Aziza.jpg':['daraziza','palaisdaraziza'],
- 'Théâtre_National_Algérien.jpg':['theatrenationalalgerien','tna'],
- 'Grande_Mosquée_de_Tlemcen.jpg':['grandemosqueedetlemcen'],
- 'Entrée_du_tombeau_de_Sidi_Boumediene,_El_Eubbad,_Tlemcen.jpg':['sidiboumediene','sidiboumedienne','mosqueesidiboumediene','mosqueesidiboumedienne'],
- 'Palais_machouar.jpg':['palaisdumechouar','mechouar','palaiselmechouar'],
- '31-4_Chapelle_de_Santa-Cruz_(7).jpg':['santacruz','sanctuairedesantacruz','chapelledesantacruz'],
- 'Cathédrale_du_Sacré-Cœur_d\'Oran_01.jpg':['cathedraledusacrecoeurdoran'],
- '1_Pont_de_Sidi_M\'Cid.JPG':['pontdesidimcid','pontsidimcid'],
- 'Monument_aux_morts_-_Constantine_معلم_تذكاري_-_قسنطينة.jpg':['monumentauxmortsdeconstantine'],
- 'Place_des_martyrs_Alger_Algérie.jpg':['placedesmartyrs','placedesmartyrsalger'],
- 'Tikjda_015.jpg':['parcnationaldudjurdjura','djurdjura']
-};
-const CURMAP = {}; Object.keys(CUR).forEach(f => CUR[f].forEach(k => { CURMAP[k.replace(/ /g, '')] = f; }));
-function curate(items) { items.forEach(i => { const f = CURMAP[norm(i.name)]; if (f) i.photo = fp('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_'))); }); }
-async function geoNear(items) {
-  const list = items.filter(i => !i.photo && i.lat && i.lon && i.name).slice(0, 45);
-  await Promise.all(list.map(async i => {
-    try {
-      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gsnamespace=6&gsradius=50&gslimit=6&gscoord=' + i.lat + '%7C' + i.lon, {}, 5000);
-      const r = ((j.query || {}).geosearch || []).find(x => /\.jpe?g$/i.test(x.title) && !BAD.test(x.title));
-      if (r) i.photo = fp('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(r.title.replace(/^File:/, '').replace(/ /g, '_')));
-    } catch (e) { }
-  }));
-}
 async function withThumbs(items) { const r = await withThumbs0(items); r.sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0)); return r; }
-async function withThumbs0(items) { curate(items); await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); await geoNear(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
+async function withThumbs0(items) {
+  await wdImages(items); await wikiImages(items);
+  // une même photo sur plusieurs lieux n'est gardée que si ces lieux ont le même identifiant Wikidata (même lieu)
+  const grp = {};
+  items.forEach(i => { if (i.photo) (grp[i.photo] = grp[i.photo] || []).push(i); });
+  Object.keys(grp).forEach(u => { const g = grp[u]; if (g.length > 1) { const ids = new Set(g.map(i => i.wikidata || '')); if (ids.size > 1 || ids.has('')) g.forEach(i => { delete i.photo; }); } });
+  items.forEach(i => { if (i.photo && BAD.test(fileOf(i.photo))) delete i.photo; });
+  const ph = items.filter(i => i.photo);
+  if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); }
+  return items;
+}
+const SLIDES = [
+  ['16', "Casbah d'Alger", 'AlgerCasbah.jpg'],
+  ['05', 'Timgad', 'Timgad,_Algeria_-_panoramio_(30).jpg'],
+  ['19', 'Djémila', 'Roman_Ruins_of_Djemila_in_Sétif,_Algeria.jpg'],
+  ['42', 'Tipaza', 'Tipaza_archeologique_site.jpg'],
+  ['42', 'Mausolée royal de Maurétanie', 'Royal_Mausoleum_of_Mauretania_2014.jpg'],
+  ['28', 'Kalâa des Béni Hammad', '28-2_Kalâa_de_Beni_Hammad_(3).jpg'],
+  ['13', 'Mansourah, Tlemcen', 'Murailles_de_la_Médina_de_Mansourah_datant_du_14ème_siècle.jpg'],
+  ['23', "Basilique Saint-Augustin, Annaba", 'Basilique_saint_augustin_annaba_4.jpg'],
+  ['23', 'Hippone', 'Hippo_Regius,_Africa_Proconsularis,_Algeria_-_52575435338.jpg'],
+  ['31', 'Santa Cruz, Oran', '31-4_Chapelle_de_Santa-Cruz_(7).jpg'],
+  ['06', 'Cap Carbon, Béjaïa', 'Cap_Carbon_(Béjaïa).jpg'],
+  ['11', 'Assekrem, Tamanrasset', 'اسكرام_2_-_تمنراست.jpg'],
+  ['25', "Pont de Sidi M'Cid, Constantine", "1_Pont_de_Sidi_M'Cid.JPG"],
+  ['16', "Notre-Dame d'Afrique, Alger", "Alger-Notre-Dame-D'Afrique_Basilique.jpg"]
+];
+async function slidesData() {
+  const titles = SLIDES.map(x => 'File:' + x[2].replace(/_/g, ' ')).join('|');
+  const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1000&titles=' + encodeURIComponent(titles), {}, 12000);
+  const by = {}; Object.values((j.query && j.query.pages) || {}).forEach(pg => { const ii = pg.imageinfo && pg.imageinfo[0]; if (ii) by[(pg.title || '').replace(/^File:/, '').replace(/ /g, '_')] = ii; });
+  const strip = h => String(h || '').replace(/<[^>]*>/g, '').trim();
+  const out = [];
+  for (const [wil, name, file] of SLIDES) {
+    const ii = by[file]; if (!ii || !ii.thumburl) continue;
+    const m = ii.extmetadata || {};
+    out.push({ wil, name, photo: ii.thumburl, author: strip(m.Artist && m.Artist.value).slice(0, 80), license: strip(m.LicenseShortName && m.LicenseShortName.value), link: ii.descriptionurl });
+  }
+  return out;
+}
+async function healthCheck() {
+  const t = async (n, f) => { const t0 = Date.now(); try { const ok = await f(); return [n, { ok: !!ok, ms: Date.now() - t0 }]; } catch (e) { return [n, { ok: false, ms: Date.now() - t0, error: String(e.message).slice(0, 80) }]; } };
+  const r = await Promise.all([
+    t('overpass', async () => { const j = await getJSON('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent('[out:json][timeout:8];node(36.78,3.05,36.79,3.06)["tourism"];out 1;') }, 10000); return Array.isArray(j.elements); }),
+    t('wikidata', async () => { const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('SELECT ?i WHERE { wd:Q3361082 wdt:P18 ?i } LIMIT 1'), { headers: { Accept: 'application/sparql-results+json' } }, 10000); return j.results.bindings.length > 0; }),
+    t('wikipedia', async () => { const j = await getJSON('https://fr.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&titles=Timgad', {}, 8000); return !!j.query; }),
+    t('commons', async () => { const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=200&titles=File:AlgerCasbah.jpg', {}, 8000); return Object.values(j.query.pages).some(p => p.imageinfo); })
+  ]);
+  const sources = Object.fromEntries(r);
+  return { ok: Object.values(sources).every(x => x.ok), sources, google: 'non configuré (clé Google Places absente)', time: new Date().toISOString() };
+}
+async function itemById(id) {
+  let m = /^osm:([nwr])(\d+)$/.exec(id || '');
+  if (!m) return [404, { error: 'identifiant inconnu' }, false];
+  const typ = { n: 'node', w: 'way', r: 'relation' }[m[1]];
+  const body = 'data=' + encodeURIComponent(`[out:json][timeout:15];${typ}(${m[2]});out center tags;`);
+  for (const ep of ENDPOINTS) {
+    try {
+      const j = await getJSON(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }, 15000);
+      const el = (j.elements || [])[0]; if (!el) return [404, { error: 'lieu introuvable' }, false];
+      const it = normalize(el, 'all', new Date().toISOString());
+      await withThumbs0([it]);
+      return [200, { item: it }, true];
+    } catch (e) { }
+  }
+  return [502, { error: 'source indisponible' }, false];
+}
 async function places(q) {
   let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   let name = clean(q.q);
@@ -274,10 +278,12 @@ module.exports = async (req, res) => {
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
     if (limited(ip)) return send(429, { error: 'trop de requêtes, patientez une minute' });
     const q = req.query || {};
+    if (q.op === 'item') { const [c, o, cache] = await itemById(String(q.id || '')); return send(c, o, cache); }
     if (q.op === 'places') { const [c, o, cache] = await places(q); return send(c, o, cache); }
     if (q.op === 'enrich') { const [c, o, cache] = await enrich(q); return send(c, o, cache); }
     if (q.op === 'wilayas') { const w = await wilayaPhotos(); return send(200, { wilayas: w, count: Object.keys(w).length, fetchedAt: new Date().toISOString(), attribution: 'Wikimedia Commons (licences libres) via Wikidata' }, true); }
-    if (q.op === 'health') return send(200, { ok: true, sources: { overpass: 'aucune clé requise', wikidata: 'aucune clé requise', wikipedia: 'aucune clé requise', commons: 'aucune clé requise', google: 'non utilisé (payant)' }, time: new Date().toISOString() });
+    if (q.op === 'health') { const h = await healthCheck(); return send(h.ok ? 200 : 503, h); }
+    if (q.op === 'slides') { const sl = await slidesData(); return send(200, { slides: sl, count: sl.length }, true); }
     return send(400, { error: 'op inconnue' });
   } catch (e) { return send(500, { error: 'erreur serveur' }); }
 };
