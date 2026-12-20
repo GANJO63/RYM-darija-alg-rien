@@ -90,14 +90,20 @@ async function wikidataPlaces(cat, wil, name, limit, now) {
   }));
   return out;
 }
-async function geoPhotos(items) {
-  const todo = items.filter(i => !i.photo && i.lat && i.lon).slice(0, 30);
-  await Promise.all(todo.map(async i => {
+const DBG = [];
+async function wikiImages(items) {
+  const by = {};
+  items.filter(i => !i.photo && /^[a-z]{2,3}:/.test(i.wikipedia || '')).forEach(i => { const l = i.wikipedia.split(':')[0]; (by[l] = by[l] || []).push(i); });
+  await Promise.all(Object.keys(by).map(async l => {
+    const list = by[l].slice(0, 40);
     try {
-      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggscoord=' + i.lat + '%7C' + i.lon + '&ggsradius=100&ggsnamespace=6&ggslimit=6&prop=imageinfo&iiprop=url&iiurlwidth=480', {}, 7000);
-      const pg = Object.values((j.query && j.query.pages) || {}).filter(x => /\.jpe?g$/i.test(x.title || '') && !BAD.test(x.title) && x.imageinfo && x.imageinfo[0] && x.imageinfo[0].thumburl).sort((a, b) => (a.index || 0) - (b.index || 0))[0];
-      if (pg) { i.photo = pg.imageinfo[0].thumburl; i.photoNear = true; }
-    } catch (e) { /* rien */ }
+      const j = await getJSON('https://' + l + '.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=480&redirects=1&titles=' + encodeURIComponent(list.map(i => i.wikipedia.slice(l.length + 1)).join('|')), {}, 8000);
+      const q = j.query || {}, map = {};
+      (q.pages ? Object.values(q.pages) : []).forEach(pg => { if (pg.thumbnail && !BAD.test(pg.thumbnail.source)) map[pg.title] = pg.thumbnail.source; });
+      const alias = {};
+      [...(q.normalized || []), ...(q.redirects || [])].forEach(x => { alias[x.from] = x.to; });
+      list.forEach(i => { let t = i.wikipedia.slice(l.length + 1); for (let k = 0; k < 3 && alias[t]; k++) t = alias[t]; if (map[t]) i.photo = map[t]; });
+    } catch (e) { DBG.push('wp:' + String(e.message).slice(0, 80)); }
   }));
 }
 async function wdImages(items) {
@@ -109,9 +115,9 @@ async function wdImages(items) {
     const m = {};
     for (const b of j.results.bindings) { const k = b.i.value.split('/').pop(); if (!m[k]) m[k] = b.img.value; }
     items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
-  } catch (e) { /* pas de photo */ }
+  } catch (e) { DBG.push('wd:' + String(e.message).slice(0, 80)); }
 }
-async function withThumbs(items) { await wdImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } await geoPhotos(items); const c2 = {}; items.forEach(i => { if (i.photoNear) c2[i.photo] = (c2[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photoNear && c2[i.photo] > 1) { delete i.photo; delete i.photoNear; } }); return items; }
+async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
 async function places(q) {
   const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   const name = clean(q.q);
@@ -126,7 +132,7 @@ async function places(q) {
     const j = await Promise.any(ENDPOINTS.map(tryEp));
     const all = (j.elements || []).map(e => normalize(e, cat, now));
     const ok = all.filter(x => x.valid), items = await withThumbs(dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr')));
-    return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
+    return [200, { dbg: DBG.slice(), items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
   } catch (e) { /* tous en echec */ }
   try {
     const w = await wdP, items = await withThumbs(dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr')));
@@ -149,7 +155,7 @@ async function thumbs(urls, w) {
       for (const k in pages) { const pg = pages[k], ii = pg.imageinfo && pg.imageinfo[0]; if (ii && (ii.thumburl || ii.url)) { const t = (pg.title || '').replace(/^File:/, ''), orig = back[pg.title] ? back[pg.title].replace(/^File:/, '') : t; map[t] = map[orig] = ii.thumburl || ii.url; } }
     } catch (e) { /* on garde le lien de repli */ }
   }
-  return u => map[fileOf(u)] || fp(u);
+  return u => map[fileOf(u)] || (fileOf(u) ? fp(u) : u);
 }
 async function wilayaPhotos() {
   const q = 'SELECT ?code ?img ?ci WHERE { ?w wdt:P300 ?code. FILTER(STRSTARTS(?code,"DZ-")) OPTIONAL{?w wdt:P18 ?img} OPTIONAL{?w wdt:P36 ?cap. ?cap wdt:P18 ?ci} }';
