@@ -1125,7 +1125,7 @@ function catClick(type){if(type==='darija'){switchView('darija');return;}openLiv
 function showLive(){
   showView('listing');
   var hub='';if(live.wil){var wp=WPHOTOS&&WPHOTOS[live.wil];hub='<div class="dest-hub">'+(wp?'<img src="'+esc(wp.photo)+'" alt="">':'')+'<h2>'+esc(wilName(live.wil))+'</h2></div><div class="chips" style="margin:4px 12px;display:flex;flex-wrap:wrap;gap:6px">';LCATS.forEach(function(c){hub+='<button type="button" class="chip'+(live.cat===c[0]?' on':'')+'" onclick="openLive(\''+c[0]+'\',\''+live.wil+'\',\'\')">'+c[1]+'</button>';});hub+='</div>';}
-  var hd=live.wil?' style="display:none"':'';var h=backBtn('listBack()')+hub+'<div class="sec-title" style="margin-top:8px;"'+hd+'>Explorer</div><form class="live-form"'+hd+' onsubmit="liveGo();return false;"><label class="sr-only" for="lv-cat">Catégorie</label><select id="lv-cat"><option value="all"'+(live.cat==='all'?' selected':'')+'>Toutes catégories</option>';
+  var hd=live.wil?' style="display:none"':'';var h=backBtn('listBack()')+hub+'<div class="sec-title" style="margin-top:8px;'+(live.wil?'display:none':'')+'">Explorer</div><form class="live-form"'+hd+' onsubmit="liveGo();return false;"><label class="sr-only" for="lv-cat">Catégorie</label><select id="lv-cat"><option value="all"'+(live.cat==='all'?' selected':'')+'>Toutes catégories</option>';
   LCATS.forEach(function(c){h+='<option value="'+c[0]+'"'+(live.cat===c[0]?' selected':'')+'>'+c[1]+'</option>';});
   h+='</select><label class="sr-only" for="lv-wil">Wilaya</label><select id="lv-wil"><option value="">Toute l’Algérie</option>';
   WILAYAS.forEach(function(w){h+='<option value="'+w[0]+'"'+(live.wil===w[0]?' selected':'')+'>'+w[0]+' · '+w[1]+'</option>';});
