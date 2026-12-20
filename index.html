@@ -257,7 +257,67 @@ h1.sheet-title{margin:0}
 .wil-tile{position:relative;overflow:hidden}.wil-tile.has-ph{min-height:84px;display:flex;align-items:flex-end;justify-content:center;color:#fff;border-color:transparent}.wil-tile.has-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wil-tile.has-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}.wil-tile .wt{position:relative;z-index:1}.wil-tile.has-ph .wt{padding-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.8)}.wil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 12px 16px}.wil-tile{background:#fff;border:1px solid #d9e8dd;border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;color:#1a5c2a;cursor:pointer}.wil-tile small{color:#6b7c70;font-weight:600}
 .live-form{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px 12px}.live-form select,.live-form input{flex:1 1 140px;border:1px solid #d9e8dd;border-radius:10px;padding:10px;font-family:'Fredoka',sans-serif;font-size:14px;background:#fff}.live-go{flex:1 1 100%;border:0;border-radius:999px;background:#2d8a4e;color:#fff;padding:11px;font-family:'Baloo 2',cursive;font-weight:700;font-size:14px;cursor:pointer}
 .live-attr{margin:12px 14px;font-size:11.5px;color:#5b6d61}.sheet-ar{font-size:18px;color:#1a5c2a;margin:2px 0}.photo-credit-line{font-size:11px;color:#5b6d61;padding:6px 12px}.sheet-body a,.verif a{color:#1a5c2a;text-decoration:underline}
-#dest-grid{max-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+#dest-grid{max-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* ===== RYM Design v7 — identité Darija étendue (crème, vert profond, sauge, sable, terracotta) ===== */
+:root{--cr:#F8F5EC;--cd:#FBF9F4;--gp:#1F4D2E;--gm:#2E6B40;--sg:#A9C4A8;--sgl:#DCE6D6;--sd:#E8DCC0;--tc:#B8623F;--ink:#1B2A1F;--sh:0 4px 16px rgba(70,55,30,.09)}
+body{background:var(--cr);color:var(--ink)}
+body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%232E6B40' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3Cg fill='%23B8623F' fill-opacity='.10'%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='72' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='72' r='2.2'/%3E%3Ccircle cx='72' cy='72' r='2.2'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
+.navbar,.global-nav{background-color:var(--cr);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%232E6B40' stroke-opacity='.13' stroke-width='1.2'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px;border:0}
+.navbar{box-shadow:0 2px 14px rgba(70,55,30,.08);padding:10px 14px}
+.global-nav{border:0;border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(70,55,30,.10);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.logo{color:var(--gp);text-shadow:none;font-size:34px;font-weight:800;line-height:1}
+.logo-ar{color:var(--gp);text-shadow:none;font-size:18px}
+.flag-btn{text-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.prof-btn{background:var(--gp);border:2px solid var(--cr);box-shadow:0 2px 6px rgba(31,77,46,.3)}
+.nav-btn{color:#6f8a76;font-size:11.5px;font-weight:700;border:0;border-radius:16px;padding:7px 2px}
+.nav-btn.active{background:var(--sgl);border:0;box-shadow:none;color:var(--gp)}
+/* cartes : arrondies, sans bordure, ombre légère */
+.course-card,.cat-tile,.wil-tile,.rest-card,.search-bar,.cours-section,.cartes-card,.qcm-box,.option-btn,.bubble,.pm-row,.stat-box,.sheet-block,.legal-card,.feat-row,.verif,.ia-feedback,.phrase-selected,.cta-darija{border:0;box-shadow:var(--sh)}
+.course-card,.cat-tile,.wil-tile,.rest-card,.search-bar,.pm-row,.sheet-block{background:var(--cd);border-radius:22px}
+.cours-section,.cartes-card,.qcm-box{border-radius:22px;background:var(--cd)}
+.option-btn{border-radius:18px;background:var(--cd);color:var(--gp)}
+.option-btn.correct{background:var(--gm);color:#fff}
+.bubble{border-radius:26px;background:var(--cd);color:var(--gp)}
+.phrase-selected{border:2px dashed var(--sg);background:var(--cd);color:var(--gp)}
+.phrase-bubbles,.stat-box{background:var(--sgl)}
+.cta-darija{background:var(--sgl);border-radius:22px}.cta-link{color:var(--tc)}
+.cat-tile .cat-ic{background:var(--sgl);color:var(--gm);border-radius:12px}
+.cat-tile span,.course-name,.cartes-text,.qcm-word{color:var(--ink)}
+.cartes-text,.qcm-word{color:var(--gp)}
+.sec-title{color:var(--gp);font-weight:800}
+.sec-title::after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:var(--tc);margin-top:3px}
+.detail-header{background:var(--cr);border:0;box-shadow:0 2px 12px rgba(70,55,30,.07)}.back-btn{color:var(--gp)}
+.tab,.chip{background:var(--cd);border:0;box-shadow:0 2px 8px rgba(70,55,30,.08);color:var(--gp)}
+.tab.active,.chip.on{background:var(--gm);color:#fff}
+.cours-title,.prof-card{background:linear-gradient(135deg,var(--gm),var(--gp));border:0;border-radius:22px;box-shadow:var(--sh)}
+.cours-section-title{background:linear-gradient(135deg,var(--gm),var(--gp));border-radius:22px 22px 0 0}
+.phrase-btn,.next-btn,.ia-btn,.bottom-btn,.sheet-act-btn,.live-go,.phrase-question{background:var(--gm);border-color:var(--gm);border-radius:16px}
+.sheet-act-btn{border-radius:999px}
+.ia-input,.live-form select,.live-form input,.flt-q,.prof-edit input{border:0;background:var(--cd);box-shadow:inset 0 0 0 1.5px var(--sgl)}
+.sheet-block-title,.rest-tag{color:var(--tc)}
+.stat-val,.qres-big{color:var(--gm)}
+.sr-group{background:var(--sgl);color:var(--gp)}
+/* Darija : accueil */
+.dar-head{position:relative;padding:18px 6px 10px;overflow:hidden}
+.dar-title{font-family:'Baloo 2',cursive;font-weight:800;font-size:30px;line-height:1.1;color:var(--gp);max-width:75%}
+.dar-goal{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:15px;color:var(--ink)}
+.dar-goal svg{width:34px;height:34px;flex:none}
+.dar-goal b{font-family:'Baloo 2',cursive;font-size:19px}
+.dar-gbar{height:12px;border-radius:99px;background:var(--sgl);overflow:hidden;width:58%;position:relative;z-index:1}
+.dar-gbar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gm),var(--gp));transition:width .5s}
+.dar-sky{position:absolute;right:-4px;bottom:0;width:52%;max-width:300px;mix-blend-mode:multiply;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+#grid.grid{gap:14px}
+.course-card{align-items:stretch;justify-content:flex-start;text-align:left;padding:10px 10px 14px;min-height:0;background:#F9F6F1}
+.course-card:hover{transform:none}
+.course-ill{width:100%;aspect-ratio:440/230;object-fit:cover;object-position:center;border-radius:14px;display:block;mix-blend-mode:multiply}
+.course-card .course-name{font-size:17px;font-weight:700;color:var(--ink);margin:6px 4px 8px;line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end}
+.course-card .mrow{display:flex;align-items:center;gap:8px;padding:0 4px}
+.course-card .mprog{flex:1;margin:0;height:8px;background:var(--sgl)}
+.course-card .mprog span{background:var(--gm)}
+.course-card .mprog-t{margin:0;font-size:13px;font-weight:800;color:var(--ink)}
+.mprog{background:var(--sgl)}.mprog span{background:var(--gm)}
+@media(min-width:480px){#grid.grid{grid-template-columns:1fr 1fr 1fr}}
+</style>
 <div class="navbar">
         <button class="prof-btn" id="prof-btn" type="button" aria-label="Mon profil"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width:20px;height:20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
         <div style="flex:1;text-align:center;"><div class="logo">RYM</div><div class="logo-ar">رَيْم</div></div>
@@ -308,6 +368,7 @@ h1.sheet-title{margin:0}
 <div class="content-wrapper">
         <div id="home" style="display:block;">
             <div class="grid-container">
+                <div class="dar-head" id="dar-head"></div>
                 <div class="grid" id="grid"></div>
             </div>
         </div>
@@ -638,8 +699,10 @@ function updateStreak(){var today=new Date().toDateString();var last=lsGet('last
 /* ===== Accueil Darija ===== */
 function renderHome(){
   var h='';
-  DATA.forEach(function(t,i){var m=modInfo(i);h+='<div class="course-card" role="button" tabindex="0" aria-label="'+esc(t.name)+', progression '+m.pct+' %" onclick="selectCourse('+i+')"><div class="course-emoji">'+t.emoji+'</div><div class="course-name">'+t.name+'</div><div class="mprog" aria-hidden="true"><span style="width:'+m.pct+'%"></span></div><div class="mprog-t">'+m.pct+' %</div></div>';});
+  DATA.forEach(function(t,i){var m=modInfo(i);h+='<div class="course-card" role="button" tabindex="0" aria-label="'+esc(t.name)+', progression '+m.pct+' %" onclick="selectCourse('+i+')"><img class="course-ill" src="/darija/m'+(i+1)+'.webp" alt="" loading="lazy" decoding="async"><div class="course-name">'+t.name+'</div><div class="mrow"><div class="mprog" aria-hidden="true"><span style="width:'+m.pct+'%"></span></div><div class="mprog-t">'+m.pct+' %</div></div></div>';});
   document.getElementById('grid').innerHTML=h;
+  var dn=coursesCount(),tot=DATA.length,hd=document.getElementById('dar-head');
+  if(hd)hd.innerHTML='<div class="dar-title">Apprendre la darija</div><div class="dar-goal"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#A9C4A8" stroke-width="3"/><circle cx="17" cy="17" r="8" fill="none" stroke="#2E6B40" stroke-width="3"/><circle cx="17" cy="17" r="2.6" fill="#B8623F"/></svg><span><b>'+dn+' / '+tot+'</b> modules terminés</span></div><div class="dar-gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+tot+'" aria-valuenow="'+dn+'"><span style="width:'+Math.round(dn/tot*100)+'%"></span></div><img class="dar-sky" src="/darija/skyline.webp" alt="" decoding="async">';
 }
 function showDarijaHome(){
   clearTimers();current=null;curIdx=-1;
@@ -830,7 +893,7 @@ function updateProfile(){
   if(ab&&!ab.getAttribute('data-done')){var h='';AVATARS.forEach(function(a){h+='<button type="button" class="av-btn" data-a="'+a+'" aria-label="Avatar '+a+'" onclick="setAvatar(this.getAttribute(\'data-a\'))">'+a+'</button>';});ab.innerHTML=h;ab.setAttribute('data-done','1');}
   if(ab)ab.querySelectorAll('.av-btn').forEach(function(b){var on=b.getAttribute('data-a')===profile.avatar;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
   var pm=document.getElementById('prof-modules');
-  if(pm){var h2='';DATA.forEach(function(t,i){var m=modInfo(i);h2+='<div class="pm-row"><div class="pm-top"><span>'+t.emoji+' '+t.name+'</span><b>'+m.pct+' %</b></div><div class="mprog"><span style="width:'+m.pct+'%"></span></div><div class="pm-det">Cartes '+m.cards+'/'+m.nv+' · QCM '+(m.qdone?'terminé':'à faire')+(m.pc?' · Phrases '+m.ph+'/'+m.pc:'')+'</div></div>';});pm.innerHTML=h2;}
+  if(pm){var h2='';DATA.forEach(function(t,i){var m=modInfo(i);h2+='<div class="pm-row"><div class="pm-top"><span>'+t.name+'</span><b>'+m.pct+' %</b></div><div class="mprog"><span style="width:'+m.pct+'%"></span></div><div class="pm-det">Cartes '+m.cards+'/'+m.nv+' · QCM '+(m.qdone?'terminé':'à faire')+(m.pc?' · Phrases '+m.ph+'/'+m.pc:'')+'</div></div>';});pm.innerHTML=h2;}
   var ib=document.getElementById('btn-install');if(ib)ib.disabled=false;
 }
 function setProfileName(v){profile.name=String(v||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,20);saveProfile();var nm=document.getElementById('prof-name-h');if(nm)nm.textContent=(profile.name.trim()||'RYM Taleb');}

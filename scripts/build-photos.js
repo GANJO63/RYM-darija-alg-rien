@@ -4,12 +4,13 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), pub = path.join(root, 'public');
 const UA = 'RYM-Algerie/1.0 (https://rym-darija-alg-rien.vercel.app; contact via GitHub GANJO63)';
-const SKIP = new Set(['vercel.json', 'package.json', 'package-lock.json', 'README.md', '.gitignore', 'public', 'api', 'data', 'scripts', 'node_modules', '.git', 'photos']);
+const SKIP = new Set(['vercel.json', 'package.json', 'package-lock.json', 'README.md', '.gitignore', 'public', 'api', 'data', 'scripts', 'darija', 'node_modules', '.git', 'photos']);
 fs.mkdirSync(pub, { recursive: true });
 for (const f of fs.readdirSync(root)) {
   if (SKIP.has(f) || f.startsWith('.')) continue;
   const s = path.join(root, f); if (fs.statSync(s).isFile()) fs.copyFileSync(s, path.join(pub, f));
 }
+fs.cpSync(path.join(root, 'darija'), path.join(pub, 'darija'), { recursive: true });
 const out = path.join(pub, 'photos'); fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').trim();
