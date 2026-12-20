@@ -132,7 +132,31 @@ async function wdImages(items) {
     items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
   } catch (e) { DBG.push('wd:' + String(e.message).slice(0, 80)); }
 }
-async function withThumbs(items) { await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
+const CUR = {
+ 'AlgerCasbah.jpg':['casbah','casbahdalger','lacasbahdalger','lacasbah'],
+ "Alger-Notre-Dame-D'Afrique_Basilique.jpg":['notredamedafrique','basiliquenotredamedafrique'],
+ 'Timgad,_Algeria_-_panoramio_(30).jpg':['timgad','thamugadi'],
+ 'Hippo_Regius,_Africa_Proconsularis,_Algeria_-_52575435338.jpg':['hippone','hipporegius','sitearcheologiquedhippone'],
+ 'Royal_Mausoleum_of_Mauretania_2014.jpg':['tombeaudelachretienne','mausoleeroyaldemauretanie','kbourroumia'],
+ 'Roman_Ruins_of_Djemila_in_Sétif,_Algeria.jpg':['djemila','djemilaruines','cuicul'],
+ 'Praetorium_(Lambaesis)_01.jpg':['lambese','lambaesis'],
+ '28-2_Kalâa_de_Beni_Hammad_(3).jpg':['kalaadesbenihammad','kalaabenihammad'],
+ 'Tipaza_archeologique_site.jpg':['tipasa','tipaza','sitearcheologiquedetipaza'],
+ 'Cathédrale_du_Sacré-Coeur,_Alger.jpg':['cathedraledusacrecoeur','sacrecoeurdalger'],
+ 'Murailles_de_la_Médina_de_Mansourah_datant_du_14ème_siècle.jpg':['mansourah','mansouraah'],
+ 'Ketchaoua_Mosque_-_Architectural_and_Cultural_Heritage_of_the_Casbah_of_Algiers_1.jpg':['mosqueeketchaoua','ketchaoua','djamaaketchaoua'],
+ 'The_Test_Garden_Hamma.jpg':['jardindessai','jardindessaidhamma','jardindessaidu hamma','jardindessaiduhamma'],
+ 'Palais_des_Rais_(Es\'hine)_-_Alger.JPG':['palaisdesrais','bastion23'],
+ 'La_Grande_Poste_d\'Alger.jpg':['grandeposte','grandeposted alger','grandepostedalger'],
+ 'Basilique_saint_augustin_annaba_4.jpg':['basiliquesaintaugustin','basiliquesaintaugustindannaba'],
+ 'Cap_Carbon_(Béjaïa).jpg':['capcarbon'],
+ 'Djamaâ_El-Djazaïr_-_20240405_200416206.jpg':['djamaaeldjazair','grandemosqueedalger','mosqueedalger'],
+ 'Théâtre_oran.jpg':['theatreregionaldoran','theatredoran'],
+ 'Tikjda_015.jpg':['parcnationaldudjurdjura','djurdjura']
+};
+const CURMAP = {}; Object.keys(CUR).forEach(f => CUR[f].forEach(k => { CURMAP[k.replace(/ /g, '')] = f; }));
+function curate(items) { items.forEach(i => { const f = CURMAP[norm(i.name)]; if (f) i.photo = fp('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_'))); }); }
+async function withThumbs(items) { curate(items); await wdImages(items); const pre = items.filter(i => i.photo).length; await wikiImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); } return items; }
 async function places(q) {
   let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   let name = clean(q.q);
