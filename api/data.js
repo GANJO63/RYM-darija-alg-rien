@@ -152,6 +152,19 @@ const CUR = {
  'Cap_Carbon_(Béjaïa).jpg':['capcarbon'],
  'Djamaâ_El-Djazaïr_-_20240405_200416206.jpg':['djamaaeldjazair','grandemosqueedalger','mosqueedalger'],
  'Théâtre_oran.jpg':['theatreregionaldoran','theatredoran'],
+ 'Balustrade._Interieur_du_palais_Hassan_Pacha_-_Alger_-_Algérie.JPG':['darhassanpacha','palaishassanpacha'],
+ 'Fonds_André_Raymond_(1925-2011)_-_Algérie_-_Alger_-_Vue_sur_une_cour_intérieure_dans_le_palais_Dar_Mustafa_Pacha_(MédiHAL_4447210).jpg':['palaismustaphapacha','darmustaphapacha'],
+ 'Mosquée_de_Sidi_Abderrahmane,_Alger_c.1858.jpg':['mausoleesidiabderrahmane','mosqueesidiabderrahmane','sidiabderrahmane'],
+ 'Patio_de_Dar_Aziza.jpg':['daraziza','palaisdaraziza'],
+ 'Théâtre_National_Algérien.jpg':['theatrenationalalgerien','tna'],
+ 'Grande_Mosquée_de_Tlemcen.jpg':['grandemosqueedetlemcen'],
+ 'Entrée_du_tombeau_de_Sidi_Boumediene,_El_Eubbad,_Tlemcen.jpg':['sidiboumediene','sidiboumedienne','mosqueesidiboumediene','mosqueesidiboumedienne'],
+ 'Palais_machouar.jpg':['palaisdumechouar','mechouar','palaiselmechouar'],
+ '31-4_Chapelle_de_Santa-Cruz_(7).jpg':['santacruz','sanctuairedesantacruz','chapelledesantacruz'],
+ 'Cathédrale_du_Sacré-Cœur_d\'Oran_01.jpg':['cathedraledusacrecoeurdoran'],
+ '1_Pont_de_Sidi_M\'Cid.JPG':['pontdesidimcid','pontsidimcid'],
+ 'Monument_aux_morts_-_Constantine_معلم_تذكاري_-_قسنطينة.jpg':['monumentauxmortsdeconstantine'],
+ 'Place_des_martyrs_Alger_Algérie.jpg':['placedesmartyrs','placedesmartyrsalger'],
  'Tikjda_015.jpg':['parcnationaldudjurdjura','djurdjura']
 };
 const CURMAP = {}; Object.keys(CUR).forEach(f => CUR[f].forEach(k => { CURMAP[k.replace(/ /g, '')] = f; }));
