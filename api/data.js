@@ -90,6 +90,7 @@ async function wikidataPlaces(cat, wil, name, limit, now) {
   }));
   return out;
 }
+async function withThumbs(items) { const ph = items.filter(i => i.photo); if (!ph.length) return items; const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); return items; }
 async function places(q) {
   const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   const name = clean(q.q);
@@ -103,24 +104,40 @@ async function places(q) {
   try {
     const j = await Promise.any(ENDPOINTS.map(tryEp));
     const all = (j.elements || []).map(e => normalize(e, cat, now));
-    const ok = all.filter(x => x.valid), items = dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    const ok = all.filter(x => x.valid), items = await withThumbs(dedupe(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr')));
     return [200, { items, count: items.length, rejected: all.length - ok.length, duplicates: ok.length - items.length, truncated: (j.elements || []).length >= limit, fetchedAt: now, source: 'OpenStreetMap', attribution: '© contributeurs OpenStreetMap (ODbL)' }, true];
   } catch (e) { /* tous en echec */ }
   try {
-    const w = await wdP, items = dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    const w = await wdP, items = await withThumbs(dedupe(w).sort((a, b) => a.name.localeCompare(b.name, 'fr')));
     return [200, { items, count: items.length, rejected: 0, duplicates: w.length - items.length, truncated: false, fetchedAt: now, source: 'Wikidata', fallback: true, attribution: 'Wikidata (CC0)' }, true];
   } catch (e) { errs.push('wikidata: ' + (e.message || e.name)); lastErr = e; }
   const st = lastErr && (lastErr.status === 429 || lastErr.status === 504 || lastErr.name === 'AbortError');
   return [503, { error: st ? 'service saturé, réessayez dans une minute' : 'source OpenStreetMap indisponible', retry: true, detail: errs }];
 }
 const fp = u => String(u || '').replace(/^http:/, 'https:') + (String(u).includes('?') ? '&' : '?') + 'width=520';
+const fileOf = u => { const m = /Special:FilePath\/([^?]+)/.exec(String(u || '')); if (!m) return ''; try { return decodeURIComponent(m[1]).replace(/_/g, ' '); } catch (e) { return ''; } };
+async function thumbs(urls, w) {
+  const names = [...new Set(urls.map(fileOf).filter(Boolean))], map = {};
+  for (let i = 0; i < names.length; i += 40) {
+    const part = names.slice(i, i + 40);
+    try {
+      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=' + w + '&titles=' + encodeURIComponent(part.map(n => 'File:' + n).join('|')), {}, 12000);
+      const pages = (j.query && j.query.pages) || {}, back = {};
+      for (const n of (j.query && j.query.normalized) || []) back[n.to] = n.from;
+      for (const k in pages) { const pg = pages[k], ii = pg.imageinfo && pg.imageinfo[0]; if (ii && (ii.thumburl || ii.url)) { const t = (pg.title || '').replace(/^File:/, ''), orig = back[pg.title] ? back[pg.title].replace(/^File:/, '') : t; map[t] = map[orig] = ii.thumburl || ii.url; } }
+    } catch (e) { /* on garde le lien de repli */ }
+  }
+  return u => map[fileOf(u)] || fp(u);
+}
 async function wilayaPhotos() {
   const q = 'SELECT ?code ?img ?ci WHERE { ?w wdt:P300 ?code. FILTER(STRSTARTS(?code,"DZ-")) OPTIONAL{?w wdt:P18 ?img} OPTIONAL{?w wdt:P36 ?cap. ?cap wdt:P18 ?ci} }';
   const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 20000), out = {};
   for (const b of j.results.bindings) {
     const c = b.code.value.slice(3), u = (b.img && b.img.value) || (b.ci && b.ci.value);
-    if (/^(0[1-9]|[1-4]\d|5[0-8])$/.test(c) && u && !out[c]) out[c] = { photo: fp(u), source: 'Wikimedia Commons via Wikidata' };
+    if (/^(0[1-9]|[1-4]\d|5[0-8])$/.test(c) && u && !out[c]) out[c] = { photo: u, source: 'Wikimedia Commons via Wikidata' };
   }
+  const rs = await thumbs(Object.values(out).map(o => o.photo), 480);
+  for (const c in out) out[c].photo = rs(out[c].photo);
   return out;
 }
 const FREE = /^(CC0|CC BY|CC BY-SA|Public domain|PD)/i;
