@@ -23,6 +23,9 @@
 .hs-dots{position:absolute;top:16px;right:12px;z-index:3;display:flex;gap:4px;max-width:30%;flex-wrap:wrap;justify-content:flex-end}.hs-dots button{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.5);cursor:pointer}.hs-dots button.on{background:#fff}
 .hs-credit{position:absolute;right:10px;bottom:6px;z-index:3;font-size:9.5px;color:#e4f0e8;opacity:.85;max-width:55%;text-align:right;text-shadow:0 1px 2px #000}.hs-credit a{color:#e4f0e8}
 .sheet-hero.nophoto{aspect-ratio:auto;max-height:none;min-height:0}.sheet-hero.nophoto #sheet-photo .photo-slot{height:90px}
+.card-rel.nophoto{min-height:0}.card-rel.nophoto .rest-body{padding:12px 14px}.np-ic{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#e3f1e7;align-items:center;justify-content:center;margin-bottom:6px}.np-ic svg{width:16px;height:16px}
+.sheet-hero.nophoto{aspect-ratio:auto;max-height:none;height:56px;background:#e8f3ec}.sheet-hero.nophoto .sheet-back{top:10px}
+#map-all{height:300px;border-radius:12px;margin:8px 12px}.map-toggle{margin:6px 12px}
 .dest-hub{margin:8px 12px 4px;display:flex;gap:8px;align-items:center}.dest-hub img{width:72px;height:54px;border-radius:10px;object-fit:cover}.dest-hub h2{font-family:'Baloo 2',cursive;font-size:20px;margin:0}.dest-note{margin:6px 12px;font-size:11.5px;color:#6b7c70}
 .hero-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#eef6f0;font-size:12px;font-weight:600;text-align:center;padding:12px}
 .hero-overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(26,46,30,0.88) 0%,rgba(26,46,30,0.25) 55%,rgba(26,46,30,0) 78%)}
@@ -943,7 +946,8 @@ function restoreNav(s){
   restoring=true;
   try{
     s=s||{v:'accueil'};var v=s.v,k=s.k;
-    if(v==='sheet'&&k&&!byId(k)&&/^osm:[nwr]\d+$/.test(k)){showView('sheet');document.getElementById('sheet-scroll').innerHTML='<div class="listing-empty" style="margin:20px">Chargement de la fiche…</div>';apiGet({op:'item',id:k},function(err,d){if(err||!d||!d.item){document.getElementById('sheet-scroll').innerHTML='<div class="listing-empty" style="margin:20px">Fiche introuvable. <button type="button" class="chip on" onclick="showView(\'accueil\')">Accueil</button></div>';return;}var it=d.item;it.type=it.cat;ALL_ITEMS.push(it);showSheet(k);});}
+    var kc='';if(v==='sheet'&&k&&k.indexOf('@')>0){kc=k.split('@')[1];k=k.split('@')[0];}
+    if(v==='sheet'&&k&&!byId(k)&&/^(osm:[nwr]\d+|wd:Q\d+)$/.test(k)){showView('sheet');document.getElementById('sheet-scroll').innerHTML='<div class="listing-empty" style="margin:20px">Chargement de la fiche…</div>';apiGet({op:'item',id:k,cat:kc},function(err,d){if(err||!d||!d.item){document.getElementById('sheet-scroll').innerHTML='<div class="listing-empty" style="margin:20px">Fiche introuvable. <button type="button" class="chip on" onclick="showView(\'accueil\')">Accueil</button></div>';return;}var it=d.item;it.type=it.cat;it.city=it.city||'';ALL_ITEMS.push(it);showSheet(k);});}
     else if(v==='sheet'&&byId(k)){showSheet(k);}
     else if(v==='listing'&&k&&k.indexOf('l~')===0){var P=k.split('~');live={cat:P[1]||'monument',wil:P[2]||'',q:decodeURIComponent(P[3]||'')};showLive();}
     else if(v==='legal'){showLegal(k||'mentions');}
@@ -1011,7 +1015,7 @@ function sheetBack(){goBack(function(){showView(sheetReturnView||'accueil');});}
 function openItinerary(id){var it=byId(id);if(it)window.open(mapsUrl(it),'_blank','noopener');}
 function shareItem(id){
   var it=byId(id);if(!it)return;
-  var url=location.href.split('#')[0]+'#sheet:'+encodeURIComponent(id),data={title:it.name+' — RYM',text:it.name+(it.city&&it.city?' ('+it.city+')':'')+' sur RYM',url:url};
+  var url=location.href.split('#')[0]+'#sheet:'+encodeURIComponent(id+(it.type?'@'+it.type:'')),data={title:it.name+' — RYM',text:it.name+(it.city&&it.city?' ('+it.city+')':'')+' sur RYM',url:url};
   if(navigator.share){navigator.share(data).catch(function(){});return;}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('Lien copié.');},function(){toast('Copie impossible : '+url,4000);});return;}
   toast('Lien : '+url,4000);
@@ -1133,7 +1137,7 @@ function liveGo(){live={cat:document.getElementById('lv-cat').value,wil:document
 function runLive(){
   var box=document.getElementById('live-res'),L=live;
   if(!L.wil&&L.q.length<3){box.innerHTML='<div class="listing-empty">Choisis une wilaya, ou saisis au moins 3 lettres pour chercher dans toute l’Algérie.</div>';return;}
-  var key='rym_l2_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
+  var key='rym_l3_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
   if(ck&&Date.now()-ck.t<3600000){renderLive(ck.d,L);return;}
   box.innerHTML='<div class="listing-empty">Chargement des données ouvertes (quelques secondes)…</div>';
   apiGet({op:'places',cat:L.cat,wil:L.wil,q:L.q},function(err,d){
@@ -1143,19 +1147,36 @@ function runLive(){
     renderLive(d,L);
   });
 }
+var LIVE_ITEMS=[];
+function toggleAllMap(){
+  var box=document.getElementById('map-all-box');if(!box)return;
+  if(box.getAttribute('data-on')==='1'){box.innerHTML='';box.setAttribute('data-on','0');return;}
+  box.setAttribute('data-on','1');box.innerHTML='<div class="sheet-text" style="margin:8px 12px">Chargement de la carte…</div>';
+  loadLeaflet(function(err){
+    if(err||!window.L){box.innerHTML='<div class="sheet-text" style="margin:8px 12px">Carte indisponible (connexion).</div>';return;}
+    var pts=LIVE_ITEMS.filter(function(i){return typeof i.lat==='number'&&typeof i.lon==='number';});
+    if(!pts.length){box.innerHTML='<div class="sheet-text" style="margin:8px 12px">Aucun résultat géolocalisé.</div>';return;}
+    box.innerHTML='<div id="map-all"></div><div class="sheet-text" style="margin:0 12px;font-size:11.5px;color:#6b7c70">'+pts.length+' lieu(x). Les points sont les coordonnées OSM/Wikidata (centre du lieu, pas forcément l\u2019entrée).</div>';
+    var m=L.map('map-all',{scrollWheelZoom:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+    var b=[];pts.forEach(function(i){var mk=L.marker([i.lat,i.lon]).addTo(m);var el=document.createElement('div');var bt=document.createElement('button');bt.type='button';bt.className='chip on';bt.textContent=i.name;bt.onclick=function(){openSheet(i.id);};el.appendChild(bt);mk.bindPopup(el);b.push([i.lat,i.lon]);});
+    m.fitBounds(b,{padding:[20,20],maxZoom:14});
+  });
+}
 function renderLive(d,L){
   var wn=wilName(L.wil),items=(d.items||[]).map(function(x){var it={};for(var k in x)it[k]=x[k];it.type=x.cat;it.city=wn;return it;});
   items.forEach(function(it){for(var i=0;i<ALL_ITEMS.length;i++)if(ALL_ITEMS[i].id===it.id){ALL_ITEMS[i]=it;return;}ALL_ITEMS.push(it);});
-  var h='<div class="listing-count">'+items.length+' résultat'+(items.length>1?'s':'')+(d.truncated?' (liste limitée : affine par nom ou catégorie)':'')+'</div><div class="listing-grid">'+(items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun lieu trouvé dans OpenStreetMap pour cette recherche. Cela ne signifie pas qu’il n’existe pas : la base est collaborative.</div>')+'</div>';
+  LIVE_ITEMS=items;
+  var h=(items.length?'<button type="button" class="chip on map-toggle" onclick="toggleAllMap()">Carte des résultats</button><div id="map-all-box" data-on="0"></div>':'')+'<div class="listing-count">'+items.length+' résultat'+(items.length>1?'s':'')+(d.truncated?' (liste limitée : affine par nom ou catégorie)':'')+'</div><div class="listing-grid">'+(items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun lieu trouvé dans OpenStreetMap pour cette recherche. Cela ne signifie pas qu’il n’existe pas : la base est collaborative.</div>')+'</div>';
   h+='<div class="live-attr">'+esc(d.attribution||'')+' · données récupérées le '+esc(fmtDate(d.fetchedAt))+' · '+(d.rejected||0)+' sans nom/coordonnées écartés · '+(d.duplicates||0)+' doublon(s) fusionné(s)</div>';
   document.getElementById('live-res').innerHTML=h;syncFavUI();
 }
 function cardHTML(item,sizeClass){
   var ic=(LCATS.filter(function(c){return c[0]===item.type;})[0]||[0,0,'pin'])[2],fav=isFav(item.id),nm=esc(item.name);
-  var ph=item.photo?photoSlot(item.photo,item.name,ic,''):'<div class="photo-slot"><div class="photo-fallback" style="display:flex">'+ICONS[ic]+'<span>'+nm+'</span></div></div>';
-  return '<div class="'+sizeClass+' card-rel" role="button" tabindex="0" aria-label="'+nm+'" onclick="openSheet(\''+esc(item.id)+'\')">'+
+  var ph=item.photo?photoSlot(item.photo,item.name,ic,''):'';
+  return '<div class="'+sizeClass+' card-rel'+(item.photo?'':' nophoto')+'" role="button" tabindex="0" aria-label="'+nm+'" onclick="openSheet(\''+esc(item.id)+'\')">'+
     '<button type="button" class="fav-heart'+(fav?' active':'')+'" data-id="'+esc(item.id)+'" data-name="'+nm+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Retirer des favoris : ':'Ajouter aux favoris : ')+nm+'" onclick="event.stopPropagation();toggleFav(\''+esc(item.id)+'\')">'+ICONS.heart+'</button>'+ph+
-    '<div class="rest-body"><span class="rest-tag">'+typeLabel(item.type)+'</span><div class="rest-name">'+nm+'</div><div class="rest-city">'+esc(item.city||item.addr||'')+'</div></div></div>';
+    '<div class="rest-body">'+(item.photo?'':'<span class="np-ic">'+ICONS[ic]+'</span><br>')+'<span class="rest-tag">'+typeLabel(item.type)+'</span><div class="rest-name">'+nm+'</div><div class="rest-city">'+esc(item.city||item.addr||'')+'</div></div></div>';
 }
 
 /* ===== Slider du héro : photos validées (Commons) servies par /api/data?op=slides ===== */
@@ -1219,15 +1240,18 @@ var MISS={addr:'adresse',phone:'téléphone',website:'site Internet',hours:'hora
 function placeSheetHTML(item){
   var ic=(LCATS.filter(function(c){return c[0]===item.type;})[0]||[0,0,'pin'])[2],nm=esc(item.name);
   var hasEnr=!!(item.wikidata||item.wikipedia||item.commons);
-  var h='<div class="sheet-hero'+(item.photo?'':' nophoto')+'"><button type="button" class="sheet-back" aria-label="Retour" onclick="sheetBack()">←</button><div id="sheet-photo"><div class="photo-slot"><div class="photo-fallback" style="display:flex">'+ICONS[ic]+'<span>'+nm+'</span></div></div></div></div>';
-  h+='<div class="sheet-body"><h1 class="sheet-title">'+nm+'</h1>'+(item.nameAr?'<div class="sheet-ar" lang="ar" dir="rtl">'+esc(item.nameAr)+'</div>':'')+'<div class="sheet-sub">'+typeLabel(item.type)+(item.city?' — '+esc(item.city):'')+'</div>';
+  var pm=item.photoMeta||null;
+  var h='<div class="sheet-hero'+(item.photo?'':' nophoto')+'"><button type="button" class="sheet-back" aria-label="Retour" onclick="sheetBack()">←</button>'+(item.photo?'<div id="sheet-photo"><div class="photo-slot"><img src="'+esc(item.photo)+'" alt="'+nm+'" decoding="async" onerror="this.style.display=\'none\'"></div>'+(pm?'<div class="photo-credit-line">Photo : '+esc(pm.author||'auteur inconnu')+' — '+esc(pm.license||'')+(pm.source?' — <a href="'+esc(pm.source)+'" target="_blank" rel="noopener">source</a>':'')+'</div>':'')+'</div>':'')+'</div>';
+  h+='<div class="sheet-body"><h1 class="sheet-title">'+nm+'</h1>'+(item.nameAr?'<div class="sheet-ar" lang="ar" dir="rtl">'+esc(item.nameAr)+'</div>':'')+'<div class="sheet-sub">'+typeLabel(item.type)+(item.city?' — Wilaya de '+esc(item.city):'')+'</div>';
   h+='<div class="sheet-block"><div class="sheet-block-title">Description</div><div class="sheet-text" id="enr-desc">'+(hasEnr?'Chargement…':'Aucune description disponible (aucune notice Wikipédia liée à ce lieu dans OpenStreetMap).')+'</div></div>';
   var rows='';
   if(item.addr)rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>'+esc(item.addr)+'</span></div>';
   if(item.phone)rows+='<div class="sheet-info-row">'+ICONS.phone+'<span>'+esc(item.phone)+'</span></div>';
   var w=safeUrl(item.website);if(w)rows+='<div class="sheet-info-row">'+ICONS.pin+'<span><a href="'+esc(w)+'" target="_blank" rel="noopener noreferrer">Site Internet</a></span></div>';
   if(item.hours)rows+='<div class="sheet-info-row">'+ICONS.clock+'<span>'+esc(item.hours)+' <em>(saisi par les contributeurs OpenStreetMap, non confirmé)</em></span></div>';
-  rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>Coordonnées OpenStreetMap : '+Number(item.lat).toFixed(5)+', '+Number(item.lon).toFixed(5)+'</span></div>';
+  rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>Wilaya : '+esc(item.city||'non précisée')+(item.commune?' · Ville / commune (OSM) : '+esc(item.commune):' · Commune : non renseignée')+(item.quartier?' · Quartier : '+esc(item.quartier):'')+'</span></div>';
+  var CT={point:'point OSM du lieu (entrée réelle non vérifiée)',centre:'centre géométrique du tracé OSM (ce n\u2019est pas l\u2019entrée)',wikidata:'coordonnée Wikidata (précision non vérifiée)'};
+  rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>GPS : '+Number(item.lat).toFixed(5)+', '+Number(item.lon).toFixed(5)+' — '+(CT[item.coordType]||'origine non précisée')+'</span></div>';
   var miss=(item.missing||[]).map(function(k){return MISS[k];}).filter(Boolean);
   h+='<div class="sheet-block"><div class="sheet-block-title">'+ICONS.pin+' Informations</div>'+rows+(miss.length?'<div class="sheet-text" style="color:#6b7c70;font-size:12px;">Non renseigné : '+miss.join(', ')+'. Tarifs : non disponibles.</div>':'<div class="sheet-text" style="color:#6b7c70;font-size:12px;">Tarifs : non disponibles.</div>')+'</div>';
   h+='<div class="sheet-block"><a class="sheet-act-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(item.name+' Algérie')+'">Voir des photos du lieu</a><a class="sheet-act-btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.lat+','+item.lon)+'">Ouvrir dans Google Maps</a></div>';
@@ -1255,7 +1279,7 @@ function applyEnrich(item,d){
   var e=document.getElementById('enr-desc'),p=document.getElementById('enr-prov'),h='';
   if(e){if(d.description){e.innerHTML=esc(d.description.text)+'<div class="sheet-text" style="font-size:11.5px;color:#6b7c70;margin-top:6px;">Source : <a href="'+esc(d.description.url)+'" target="_blank" rel="noopener">'+esc(d.description.source)+'</a> ('+esc(d.description.license)+')</div>';h+='<span>'+esc(d.description.source)+', récupéré le '+esc(fmtDate(d.fetchedAt))+'</span>';}else e.textContent='Aucune description disponible pour ce lieu.';}
   var ph=document.getElementById('sheet-photo');
-  if(d.photo&&ph){var u=safeUrl(d.photo.thumb);if(u){ph.innerHTML='<div class="photo-slot"><img src="'+esc(u)+'" alt="'+esc(item.name)+'" decoding="async" onerror="this.style.display=\'none\'"></div><div class="photo-credit-line">Photo : '+esc(d.photo.author)+' — '+esc(d.photo.license)+' — <a href="'+esc(safeUrl(d.photo.pageUrl))+'" target="_blank" rel="noopener">Wikimedia Commons</a> (photo liée à ce lieu via '+esc(d.photo.link)+')</div>';h+='<span>Photo : Wikimedia Commons ('+esc(d.photo.license)+')</span>';}}
+  /* photo : uniquement la bibliothèque validée (item.photo), jamais la photo d'enrichissement */
   if(d.wikidataUrl)h+='<span><a href="'+esc(d.wikidataUrl)+'" target="_blank" rel="noopener">Wikidata</a> (CC0)</span>';
   if(p&&h)p.innerHTML='<b>Wikimedia</b>'+h;
 }

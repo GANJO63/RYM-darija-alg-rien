@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>RYM — contrôle de la bibliothèque photo</title>
+<style>body{font-family:system-ui,sans-serif;margin:12px;background:#f5faf6;color:#1a1a1a}h1{font-size:18px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.c{background:#fff;border:1px solid #d9e8dd;border-radius:10px;overflow:hidden;font-size:11.5px}.c img{width:100%;height:130px;object-fit:cover;display:block;background:#dbe8de}.c div{padding:6px 8px}.ok{color:#1a7a3a}.ko{color:#b00020;font-weight:700}</style>
+<h1>Contrôle de la bibliothèque photo RYM</h1><p id="s">Chargement…</p><div class="g" id="g"></div>
+<script>
+fetch('/api/data?op=slides&t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+ var g=document.getElementById('g'),n=0,ok=0,loc=0;
+ (d.slides||[]).forEach(function(p){n++;if(p.local)loc++;var c=document.createElement('div');c.className='c';
+  var im=document.createElement('img');im.alt=p.name;im.onload=function(){ok++;st.className='ok';st.textContent='image chargée ('+im.naturalWidth+'×'+im.naturalHeight+')';up()};im.onerror=function(){st.className='ko';st.textContent='IMAGE NON CHARGÉE'};im.src=p.photo;
+  var t=document.createElement('div');t.innerHTML='<b></b><br>Wilaya '+p.wil+' · '+(p.qid||'sans Wikidata')+'<br>'+(p.local?'WebP local':'miroir Commons')+'<br>Auteur : <span class="a"></span> — <span class="l"></span><br><a target="_blank" rel="noopener">source</a><br>';
+  t.querySelector('b').textContent=p.name;t.querySelector('.a').textContent=p.author||'inconnu';t.querySelector('.l').textContent=p.license||'?';t.querySelector('a').href=p.link;
+  var st=document.createElement('span');st.textContent='…';t.appendChild(st);c.appendChild(im);c.appendChild(t);g.appendChild(c)});
+ function up(){document.getElementById('s').textContent=n+' photos · '+ok+' chargées · '+loc+' en WebP local'}
+ up();setTimeout(up,4000)}).catch(function(e){document.getElementById('s').textContent='Erreur : '+e.message});
+</script></html>

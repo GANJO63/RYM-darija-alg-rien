@@ -56,7 +56,7 @@ function normalize(el, cat, now) {
     addr, phone: t.phone || t['contact:phone'] || '', website: t.website || t['contact:website'] || '',
     hours: t.opening_hours || '', wikidata: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '',
     wikipedia: t.wikipedia || '', commons: /^File:/.test(t.wikimedia_commons || '') ? t.wikimedia_commons : '',
-    photo: /^File:/.test(t.wikimedia_commons || '') ? fp('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(t.wikimedia_commons.slice(5))) : '', osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`, source: 'OpenStreetMap', fetchedAt: now
+    photo: '', commune: t['addr:city'] || t['addr:municipality'] || '', quartier: t['addr:suburb'] || t['addr:quarter'] || '', coordType: el.type === 'node' ? 'point' : 'centre', osmUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`, source: 'OpenStreetMap', fetchedAt: now
   };
   // validation avant publication : nom + coordonnées obligatoires
   const miss = []; if (!name) miss.push('name'); if (typeof lat !== 'number' || typeof lon !== 'number') miss.push('coords');
@@ -85,78 +85,42 @@ async function wikidataPlaces(cat, wil, name, limit, now) {
     for (const b of j.results.bindings) {
       const m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value), id = b.p.value.split('/').pop(), nm = b.pLabel.value;
       if (!m || /^Q\d+$/.test(nm)) continue;
-      out.push({ id: 'wd:' + id, cat: c, name: nm, nameAr: b.ar ? b.ar.value : '', lat: +m[2], lon: +m[1], addr: '', phone: '', website: '', hours: '', wikidata: id, wikipedia: '', commons: '', photo: b.img ? fp(b.img.value) : '', osmUrl: 'https://www.wikidata.org/wiki/' + id, source: 'Wikidata', fetchedAt: now, valid: true, missing: ['addr', 'phone', 'website', 'hours'] });
+      out.push({ id: 'wd:' + id, cat: c, name: nm, nameAr: b.ar ? b.ar.value : '', lat: +m[2], lon: +m[1], addr: '', phone: '', website: '', hours: '', wikidata: id, wikipedia: '', commons: '', photo: '', coordType: 'wikidata', osmUrl: 'https://www.wikidata.org/wiki/' + id, source: 'Wikidata', fetchedAt: now, valid: true, missing: ['addr', 'phone', 'website', 'hours'] });
     }
   }));
   return out;
 }
 const DBG = [];
-async function wikiImages(items) {
-  const by = {};
-  items.filter(i => !i.photo && /^[a-z]{2,3}:/.test(i.wikipedia || '')).forEach(i => { const l = i.wikipedia.split(':')[0]; (by[l] = by[l] || []).push(i); });
-  await Promise.all(Object.keys(by).map(async l => {
-    const list = by[l].slice(0, 40);
+// ===== Bibliothèque photo validée (data/photos.json, construite en WebP par scripts/build-photos.js) =====
+// Aucune photo n'est attribuée automatiquement : un lieu n'a de photo que si son identifiant Wikidata figure dans la bibliothèque.
+let LIBC = null;
+function readJson(p) { try { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', p), 'utf8')); } catch (e) { return null; } }
+async function library() {
+  if (LIBC && Date.now() - LIBC.t < 3600000) return LIBC.list;
+  let list = readJson('data/photos.built.json');
+  if (!list || !list.length) {
+    const src = readJson('data/photos.json') || [];
+    const strip = h => String(h || '').replace(/<[^>]*>/g, '').trim();
+    list = [];
     try {
-      const j = await getJSON('https://' + l + '.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=480&redirects=1&titles=' + encodeURIComponent(list.map(i => i.wikipedia.slice(l.length + 1)).join('|')), {}, 8000);
-      const q = j.query || {}, map = {};
-      (q.pages ? Object.values(q.pages) : []).forEach(pg => { if (pg.thumbnail && !BAD.test(pg.thumbnail.source)) map[pg.title] = pg.thumbnail.source; });
-      const alias = {};
-      [...(q.normalized || []), ...(q.redirects || [])].forEach(x => { alias[x.from] = x.to; });
-      list.forEach(i => { let t = i.wikipedia.slice(l.length + 1); for (let k = 0; k < 3 && alias[t]; k++) t = alias[t]; if (map[t]) i.photo = map[t]; });
-    } catch (e) { DBG.push('wp:' + String(e.message).slice(0, 80)); }
-  }));
+      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1000&titles=' + encodeURIComponent(src.map(x => 'File:' + x.file.replace(/_/g, ' ')).join('|')), {}, 12000);
+      const by = {}; Object.values((j.query && j.query.pages) || {}).forEach(pg => { const ii = pg.imageinfo && pg.imageinfo[0]; if (ii) by[(pg.title || '').replace(/^File:/, '').replace(/ /g, '_')] = ii; });
+      for (const p of src) { const ii = by[p.file]; if (!ii || !ii.thumburl) continue; const m = ii.extmetadata || {}; list.push({ ...p, local: '', remote: ii.thumburl, author: strip(m.Artist && m.Artist.value).slice(0, 120), license: strip(m.LicenseShortName && m.LicenseShortName.value), licenseUrl: (m.LicenseUrl && m.LicenseUrl.value) || '', source: ii.descriptionurl, verified: '' }); }
+    } catch (e) { DBG.push('lib:' + String(e.message).slice(0, 60)); }
+  }
+  LIBC = { t: Date.now(), list };
+  return list;
 }
-async function wdImages(items) {
-  const ids = [...new Set(items.filter(i => !i.photo && /^Q\d+$/.test(i.wikidata || '')).map(i => i.wikidata))].slice(0, 120);
-  if (!ids.length) return;
-  try {
-    const q = 'SELECT ?i ?img WHERE { VALUES ?i { ' + ids.map(x => 'wd:' + x).join(' ') + ' } ?i wdt:P18 ?img }';
-    const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 9000);
-    const m = {};
-    for (const b of j.results.bindings) { const k = b.i.value.split('/').pop(); if (!m[k]) m[k] = b.img.value; }
-    items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
-  } catch (e) { DBG.push('wd:' + String(e.message).slice(0, 80)); }
-}
-async function withThumbs(items) { const r = await withThumbs0(items); r.sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0)); return r; }
-async function withThumbs0(items) {
-  await wdImages(items); await wikiImages(items);
-  // une même photo sur plusieurs lieux n'est gardée que si ces lieux ont le même identifiant Wikidata (même lieu)
-  const grp = {};
-  items.forEach(i => { if (i.photo) (grp[i.photo] = grp[i.photo] || []).push(i); });
-  Object.keys(grp).forEach(u => { const g = grp[u]; if (g.length > 1) { const ids = new Set(g.map(i => i.wikidata || '')); if (ids.size > 1 || ids.has('')) g.forEach(i => { delete i.photo; }); } });
-  items.forEach(i => { if (i.photo && BAD.test(fileOf(i.photo))) delete i.photo; });
-  const ph = items.filter(i => i.photo);
-  if (ph.length) { const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); }
+const photoOf = p => ({ id: p.id, url: p.local || p.remote, author: p.author, license: p.license, licenseUrl: p.licenseUrl, source: p.source, name: p.name, local: !!p.local });
+async function applyLib(items) {
+  const lib = await library(), by = {}; lib.forEach(p => { if (p.qid) by[p.qid] = p; });
+  items.forEach(i => { delete i.photo; delete i.photoMeta; const p = i.wikidata && by[i.wikidata]; if (p) { const m = photoOf(p); i.photo = m.url; i.photoMeta = m; } });
   return items;
 }
-const SLIDES = [
-  ['16', "Casbah d'Alger", 'AlgerCasbah.jpg'],
-  ['05', 'Timgad', 'Timgad,_Algeria_-_panoramio_(30).jpg'],
-  ['19', 'Djémila', 'Roman_Ruins_of_Djemila_in_Sétif,_Algeria.jpg'],
-  ['42', 'Tipaza', 'Tipaza_archeologique_site.jpg'],
-  ['42', 'Mausolée royal de Maurétanie', 'Royal_Mausoleum_of_Mauretania_2014.jpg'],
-  ['28', 'Kalâa des Béni Hammad', '28-2_Kalâa_de_Beni_Hammad_(3).jpg'],
-  ['13', 'Mansourah, Tlemcen', 'Murailles_de_la_Médina_de_Mansourah_datant_du_14ème_siècle.jpg'],
-  ['23', "Basilique Saint-Augustin, Annaba", 'Basilique_saint_augustin_annaba_4.jpg'],
-  ['23', 'Hippone', 'Hippo_Regius,_Africa_Proconsularis,_Algeria_-_52575435338.jpg'],
-  ['31', 'Santa Cruz, Oran', '31-4_Chapelle_de_Santa-Cruz_(7).jpg'],
-  ['06', 'Cap Carbon, Béjaïa', 'Cap_Carbon_(Béjaïa).jpg'],
-  ['11', 'Assekrem, Tamanrasset', 'اسكرام_2_-_تمنراست.jpg'],
-  ['25', "Pont de Sidi M'Cid, Constantine", "1_Pont_de_Sidi_M'Cid.JPG"],
-  ['16', "Notre-Dame d'Afrique, Alger", "Alger-Notre-Dame-D'Afrique_Basilique.jpg"]
-];
+async function withThumbs(items) { await applyLib(items); items.sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0)); return items; }
 async function slidesData() {
-  const titles = SLIDES.map(x => 'File:' + x[2].replace(/_/g, ' ')).join('|');
-  const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1000&titles=' + encodeURIComponent(titles), {}, 12000);
-  const by = {}; Object.values((j.query && j.query.pages) || {}).forEach(pg => { const ii = pg.imageinfo && pg.imageinfo[0]; if (ii) by[(pg.title || '').replace(/^File:/, '').replace(/ /g, '_')] = ii; });
-  const strip = h => String(h || '').replace(/<[^>]*>/g, '').trim();
-  const out = [];
-  for (const [wil, name, file] of SLIDES) {
-    const ii = by[file]; if (!ii || !ii.thumburl) continue;
-    const m = ii.extmetadata || {};
-    out.push({ wil, name, photo: ii.thumburl, author: strip(m.Artist && m.Artist.value).slice(0, 80), license: strip(m.LicenseShortName && m.LicenseShortName.value), link: ii.descriptionurl });
-  }
-  return out;
+  const lib = await library();
+  return lib.map(p => ({ id: p.id, wil: p.wil, name: p.name, qid: p.qid || '', photo: p.local || p.remote, author: p.author, license: p.license, link: p.source, local: !!p.local }));
 }
 async function healthCheck() {
   const t = async (n, f) => { const t0 = Date.now(); try { const ok = await f(); return [n, { ok: !!ok, ms: Date.now() - t0 }]; } catch (e) { return [n, { ok: false, ms: Date.now() - t0, error: String(e.message).slice(0, 80) }]; } };
@@ -169,8 +133,23 @@ async function healthCheck() {
   const sources = Object.fromEntries(r);
   return { ok: Object.values(sources).every(x => x.ok), sources, google: 'non configuré (clé Google Places absente)', time: new Date().toISOString() };
 }
-async function itemById(id) {
-  let m = /^osm:([nwr])(\d+)$/.exec(id || '');
+async function itemById(id, cat) {
+  const now = new Date().toISOString();
+  const w = /^wd:(Q\d+)$/.exec(id || '');
+  if (w) {
+    try {
+      const j = await getJSON('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|claims|sitelinks&languages=fr|ar|en&ids=' + w[1], {}, 10000);
+      const e = (j.entities || {})[w[1]]; if (!e || e.missing !== undefined) return [404, { error: 'lieu introuvable' }, false];
+      const c = (((e.claims || {}).P625 || [])[0] || {}).mainsnak; const v = c && c.datavalue && c.datavalue.value;
+      const nm = (e.labels.fr || e.labels.en || {}).value;
+      if (!v || !nm) return [404, { error: 'fiche sans nom ou sans coordonnées' }, false];
+      const sl = e.sitelinks && e.sitelinks.frwiki;
+      const it = { id, cat: CAT[cat] ? cat : 'attraction', name: nm, nameAr: (e.labels.ar || {}).value || '', lat: v.latitude, lon: v.longitude, addr: '', phone: '', website: '', hours: '', wikidata: w[1], wikipedia: sl ? 'fr:' + sl.title : '', commons: '', photo: '', coordType: 'wikidata', osmUrl: 'https://www.wikidata.org/wiki/' + w[1], source: 'Wikidata', valid: true, missing: ['addr', 'phone', 'website', 'hours'], fetchedAt: now };
+      await applyLib([it]);
+      return [200, { item: it }, true];
+    } catch (e) { return [502, { error: 'source indisponible' }, false]; }
+  }
+  const m = /^osm:([nwr])(\d+)$/.exec(id || '');
   if (!m) return [404, { error: 'identifiant inconnu' }, false];
   const typ = { n: 'node', w: 'way', r: 'relation' }[m[1]];
   const body = 'data=' + encodeURIComponent(`[out:json][timeout:15];${typ}(${m[2]});out center tags;`);
@@ -178,12 +157,24 @@ async function itemById(id) {
     try {
       const j = await getJSON(ep + '?' + body, {}, 8000);
       const el = (j.elements || [])[0]; if (!el) return [404, { error: 'lieu introuvable' }, false];
-      const it = normalize(el, 'all', new Date().toISOString());
-      await withThumbs0([it]);
+      const it = normalize(el, 'all', now);
+      await applyLib([it]);
       return [200, { item: it }, true];
     } catch (e) { }
   }
   return [502, { error: 'source indisponible' }, false];
+}
+// Préparation Google Places API (New) : actif seulement si GOOGLE_PLACES_KEY est définie dans Vercel.
+// Conditions Google : afficher l'attribution Google, ne pas mettre les résultats en cache durable (seul place_id peut être conservé).
+async function gplaces(q) {
+  const key = process.env.GOOGLE_PLACES_KEY;
+  if (!key) return [501, { error: 'Google Places non configuré', setup: 'Ajouter la variable GOOGLE_PLACES_KEY dans Vercel (Places API New activée, clé restreinte au domaine/serveur).' }, false];
+  const kind = q.cat === 'hotel' ? 'hôtels' : 'restaurants', wil = clean(q.wilaya || '');
+  const r = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri,places.rating' }, body: JSON.stringify({ textQuery: kind + ' ' + wil + ' Algérie', languageCode: 'fr', maxResultCount: 20 }) });
+  if (!r.ok) return [502, { error: 'Google Places HTTP ' + r.status }, false];
+  const j = await r.json();
+  const items = (j.places || []).map(p => ({ id: 'gp:' + p.id, cat: q.cat === 'hotel' ? 'hotel' : 'restaurant', name: (p.displayName || {}).text || '', addr: p.formattedAddress || '', lat: p.location && p.location.latitude, lon: p.location && p.location.longitude, mapsUrl: p.googleMapsUri || '', rating: p.rating, coordType: 'google', source: 'Google Maps', photo: '' }));
+  return [200, { items, attribution: 'Données © Google Maps', notice: 'Affichage soumis aux conditions Google Maps Platform ; ne pas stocker ces données.' }, false];
 }
 async function places(q) {
   let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
@@ -233,14 +224,8 @@ async function thumbs(urls, w) {
   return u => map[fileOf(u)] || (fileOf(u) ? fp(u) : u);
 }
 async function wilayaPhotos() {
-  const q = 'SELECT ?code ?img ?ci WHERE { ?w wdt:P300 ?code. FILTER(STRSTARTS(?code,"DZ-")) OPTIONAL{?w wdt:P18 ?img} OPTIONAL{?w wdt:P36 ?cap. ?cap wdt:P18 ?ci} }';
-  const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 20000), out = {};
-  for (const b of j.results.bindings) {
-    const c = b.code.value.slice(3), u = (b.img && b.img.value) || (b.ci && b.ci.value);
-    if (/^(0[1-9]|[1-4]\d|5[0-8])$/.test(c) && u && !out[c]) out[c] = { photo: u, source: 'Wikimedia Commons via Wikidata' };
-  }
-  const rs = await thumbs(Object.values(out).map(o => o.photo), 480);
-  for (const c in out) out[c].photo = rs(out[c].photo);
+  const lib = await library(), out = {};
+  lib.forEach(p => { if (p.wil && !out[p.wil]) out[p.wil] = { photo: p.local || p.remote, source: 'Bibliothèque RYM (photo validée)', name: p.name, author: p.author, license: p.license }; });
   return out;
 }
 const FREE = /^(CC0|CC BY|CC BY-SA|Public domain|PD)/i;
@@ -278,7 +263,8 @@ module.exports = async (req, res) => {
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
     if (limited(ip)) return send(429, { error: 'trop de requêtes, patientez une minute' });
     const q = req.query || {};
-    if (q.op === 'item') { const [c, o, cache] = await itemById(String(q.id || '')); return send(c, o, cache); }
+    if (q.op === 'item') { const [c, o, cache] = await itemById(String(q.id || ''), String(q.cat || '')); return send(c, o, cache); }
+    if (q.op === 'gplaces') { const [c, o, cache] = await gplaces(q); return send(c, o, cache); }
     if (q.op === 'places') { const [c, o, cache] = await places(q); return send(c, o, cache); }
     if (q.op === 'enrich') { const [c, o, cache] = await enrich(q); return send(c, o, cache); }
     if (q.op === 'wilayas') { const w = await wilayaPhotos(); return send(200, { wilayas: w, count: Object.keys(w).length, fetchedAt: new Date().toISOString(), attribution: 'Wikimedia Commons (licences libres) via Wikidata' }, true); }

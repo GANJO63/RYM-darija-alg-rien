@@ -1,0 +1,1 @@
+{ "name": "rym", "private": true, "version": "6.0.0", "scripts": { "build": "node scripts/build-photos.js" }, "dependencies": { "sharp": "^0.33.5" } }
