@@ -90,7 +90,18 @@ async function wikidataPlaces(cat, wil, name, limit, now) {
   }));
   return out;
 }
-async function withThumbs(items) { const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (!ph.length) return items; const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); return items; }
+async function wdImages(items) {
+  const ids = [...new Set(items.filter(i => !i.photo && /^Q\d+$/.test(i.wikidata || '')).map(i => i.wikidata))].slice(0, 120);
+  if (!ids.length) return;
+  try {
+    const q = 'SELECT ?i ?img WHERE { VALUES ?i { ' + ids.map(x => 'wd:' + x).join(' ') + ' } ?i wdt:P18 ?img }';
+    const j = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 9000);
+    const m = {};
+    for (const b of j.results.bindings) { const k = b.i.value.split('/').pop(); if (!m[k]) m[k] = b.img.value; }
+    items.forEach(i => { if (!i.photo && m[i.wikidata]) i.photo = fp(m[i.wikidata]); });
+  } catch (e) { /* pas de photo */ }
+}
+async function withThumbs(items) { await wdImages(items); const cnt = {}; items.forEach(i => { if (i.photo) cnt[i.photo] = (cnt[i.photo] || 0) + 1; }); items.forEach(i => { if (i.photo && (cnt[i.photo] > 1 || /wilaya|province|map|carte|locator|location|blason|flag|drapeau|logo|satellite|landsat/i.test(fileOf(i.photo)))) delete i.photo; }); const ph = items.filter(i => i.photo); if (!ph.length) return items; const rs = await thumbs(ph.map(i => i.photo), 480); ph.forEach(i => { i.photo = rs(i.photo); }); return items; }
 async function places(q) {
   const cat = q.cat, wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   const name = clean(q.q);
