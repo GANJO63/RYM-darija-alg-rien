@@ -137,10 +137,26 @@ async function wilayaPhotos() {
     if (/^(0[1-9]|[1-4]\d|5[0-8])$/.test(c) && u && !out[c]) out[c] = { photo: u, source: 'Wikimedia Commons via Wikidata' };
   }
   const rs = await thumbs(Object.values(out).map(o => o.photo), 480);
-  for (const c in out) out[c].photo = rs(out[c].photo);
+  for (const c in out) { out[c].file = fileOf(out[c].photo); out[c].photo = rs(out[c].photo); }
   return out;
 }
 const FREE = /^(CC0|CC BY|CC BY-SA|Public domain|PD)/i;
+// Photo Commons proche du lieu : seulement une licence libre ; on exige le nom dans le titre/la description (≤ 600 m) ou une photo à ≤ 50 m.
+const GENERIC = new Set('monument memorial place rue avenue boulevard musee mosquee hotel restaurant cafe parc plage ksar site ruines statue stele cimetiere porte tombeau mausolee fort chateau jardin grand grande ancien ancienne centre ville village djebel oued mont haut bas'.split(' '));
+const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function pickNearby(pages, name, lat, lon) {
+  const ws = plain(name).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !GENERIC.has(w)), strip = s => String(s || '').replace(/<[^>]*>/g, '').trim(), c = [];
+  for (const p of pages || []) {
+    const ii = p.imageinfo && p.imageinfo[0], co = p.coordinates && p.coordinates[0]; if (!ii || !co || !ii.thumburl) continue;
+    const m = ii.extmetadata || {}, lic = ((m.LicenseShortName && m.LicenseShortName.value) || '').trim();
+    if (!/^image\/(jpeg|png|webp)$/.test(ii.mime || '') || !FREE.test(lic) || /\b(NC|ND)\b/i.test(lic)) continue;
+    const hay = plain((p.title || '') + ' ' + strip(m.ImageDescription && m.ImageDescription.value) + ' ' + strip(m.ObjectName && m.ObjectName.value));
+    c.push({ ii, m, lic, d: dist({ lat, lon }, { lat: co.lat, lon: co.lon }), hit: ws.some(w => hay.includes(w)) });
+  }
+  const by = (a, b) => a.d - b.d, best = c.filter(x => x.hit && x.d <= 600).sort(by)[0] || c.filter(x => x.d <= 50).sort(by)[0];
+  if (!best) return null;
+  return { thumb: best.ii.thumburl, author: strip(best.m.Artist && best.m.Artist.value) || 'Auteur inconnu', license: best.lic, licenseUrl: (best.m.LicenseUrl && best.m.LicenseUrl.value) || '', pageUrl: best.ii.descriptionurl, link: 'géolocalisation Commons, à ' + Math.round(best.d) + ' m du lieu' + (best.hit ? ', nom concordant' : ', correspondance à vérifier') };
+}
 async function enrich(q) {
   const out = { fetchedAt: new Date().toISOString(), description: null, photo: null, wikidataUrl: '' };
   let file = '', title = '';
@@ -164,6 +180,13 @@ async function enrich(q) {
     if (ii && FREE.test(lic) && !/\b(NC|ND)\b/i.test(lic)) out.photo = { thumb: ii.thumburl, author: strip(m.Artist?.value) || 'Auteur inconnu', license: lic, licenseUrl: m.LicenseUrl?.value || '', pageUrl: ii.descriptionurl, link: 'wikidata P18 / lien Commons explicite' };
   }).catch(() => {}));
   await Promise.all(jobs);
+  const la = parseFloat(q.lat), lo = parseFloat(q.lon), nm = clean(q.name);
+  if (!out.photo && nm && la > 18 && la < 38.5 && lo > -9 && lo < 12.5) {
+    try {
+      const j = await getJSON('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=geosearch&ggscoord=' + la + '%7C' + lo + '&ggsradius=600&ggsnamespace=6&ggslimit=20&prop=imageinfo%7Ccoordinates&iiprop=url%7Cextmetadata%7Cmime&iiurlwidth=800&colimit=20', {}, 12000);
+      const ph = pickNearby(Object.values((j.query && j.query.pages) || {}), nm, la, lo); if (ph) out.photo = ph;
+    } catch (e) { /* pas de photo proche : la fiche affichera la photo de la wilaya */ }
+  }
   return [200, out, true];
 }
 module.exports = async (req, res) => {
@@ -182,3 +205,4 @@ module.exports = async (req, res) => {
     return send(400, { error: 'op inconnue' });
   } catch (e) { return send(500, { error: 'erreur serveur' }); }
 };
+module.exports.pickNearby = pickNearby;

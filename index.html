@@ -243,6 +243,7 @@ h1.sheet-title{margin:0}
 .global-nav .nav-ic svg{display:block}
 .verif{background:#f7f9f7;border:1px solid #e3ece4;border-radius:12px;padding:10px 12px}.verif-row{display:flex;flex-direction:column;gap:1px;padding:5px 0;border-bottom:1px solid #eaf0ea;font-size:12px}.verif-row:last-child{border-bottom:0}.verif-row b{color:#1a5c2a}.verif-row a{color:#1a5c2a;text-decoration:underline}
 .wil-tile{position:relative;overflow:hidden}.wil-tile.has-ph{min-height:84px;display:flex;align-items:flex-end;justify-content:center;color:#fff;border-color:transparent}.wil-tile.has-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wil-tile.has-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.05) 70%)}.wil-tile .wt{position:relative;z-index:1}.wil-tile.has-ph .wt{padding-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.8)}.wil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 12px 16px}.wil-tile{background:#fff;border:1px solid #d9e8dd;border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;color:#1a5c2a;cursor:pointer}.wil-tile small{color:#6b7c70;font-weight:600}
+.wil-slider{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 12px 8px;margin:0 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wil-slider::-webkit-scrollbar{display:none}.ws-slide{position:relative;flex:0 0 78%;max-width:340px;aspect-ratio:16/10;border-radius:16px;overflow:hidden;scroll-snap-align:center;background:linear-gradient(160deg,#8fc3a4,#2d8a4e);color:#fff;display:flex;align-items:flex-end;cursor:pointer}.ws-slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ws-slide::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 60%)}.ws-t{position:relative;z-index:1;padding:10px 14px;font-weight:700;font-size:18px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.6)}.ws-t small{display:block;font-size:11px;font-weight:600;opacity:.92}
 .live-form{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px 12px}.live-form select,.live-form input{flex:1 1 140px;border:1px solid #d9e8dd;border-radius:10px;padding:10px;font-family:'Fredoka',sans-serif;font-size:14px;background:#fff}.live-go{flex:1 1 100%;border:0;border-radius:999px;background:#2d8a4e;color:#fff;padding:11px;font-family:'Baloo 2',cursive;font-weight:700;font-size:14px;cursor:pointer}
 .live-attr{margin:12px 14px;font-size:11.5px;color:#5b6d61}.sheet-ar{font-size:18px;color:#1a5c2a;margin:2px 0}.photo-credit-line{font-size:11px;color:#5b6d61;padding:6px 12px}.sheet-body a,.verif a{color:#1a5c2a;text-decoration:underline}
 </style>
@@ -271,6 +272,8 @@ h1.sheet-title{margin:0}
       <input type="text" id="search-input" aria-label="Rechercher une ville, un lieu, un restaurant" enterkeyhint="search" placeholder="Wilaya ou nom d'un lieu…" oninput="doSearch(this.value)">
     </div>
     <div class="search-results" id="search-results"></div>
+    <div class="sec-title">Découvrir une wilaya</div>
+    <div class="wil-slider" id="wil-slider" aria-label="Wilayas à découvrir"></div>
     <div class="cat-grid" id="cat-grid"></div>
     <div class="sec-title">Les 58 wilayas</div>
     <div class="wil-grid" id="dest-grid"></div>
@@ -1136,6 +1139,7 @@ function runLive(){
   });
 }
 function renderLive(d,L){
+  if(L.wil&&!L._wp&&!(WPHOTOS&&Object.keys(WPHOTOS).length)){L._wp=1;var wn0=0,wiv=setInterval(function(){wn0++;if(live!==L||wn0>16){clearInterval(wiv);return;}if(WPHOTOS&&Object.keys(WPHOTOS).length){clearInterval(wiv);renderLive(d,L);}},500);}
   var wn=wilName(L.wil),items=(d.items||[]).map(function(x){var it={};for(var k in x)it[k]=x[k];it.type=x.cat;it.city=wn;return it;});
   items.forEach(function(it){for(var i=0;i<ALL_ITEMS.length;i++)if(ALL_ITEMS[i].id===it.id){ALL_ITEMS[i]=it;return;}ALL_ITEMS.push(it);});
   var h='<div class="listing-count">'+items.length+' résultat'+(items.length>1?'s':'')+(d.truncated?' (liste limitée : affine par nom ou catégorie)':'')+'</div><div class="listing-grid">'+(items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun lieu trouvé dans OpenStreetMap pour cette recherche. Cela ne signifie pas qu’il n’existe pas : la base est collaborative.</div>')+'</div>';
@@ -1144,17 +1148,36 @@ function renderLive(d,L){
 }
 function cardHTML(item,sizeClass){
   var ic=(LCATS.filter(function(c){return c[0]===item.type;})[0]||[0,0,'pin'])[2],fav=isFav(item.id),nm=esc(item.name);
-  var ph=item.photo?photoSlot(item.photo,item.name,ic,''):'<div class="photo-slot"><div class="photo-fallback" style="display:flex">'+ICONS[ic]+'<span>'+nm+'</span></div></div>';
+  var ph=item.photo?photoSlot(item.photo,item.name,ic,''):(wilPhotoSlot(item,ic)||'<div class="photo-slot"><div class="photo-fallback" style="display:flex">'+ICONS[ic]+'<span>'+nm+'</span></div></div>');
   return '<div class="'+sizeClass+' card-rel" role="button" tabindex="0" aria-label="'+nm+'" onclick="openSheet(\''+esc(item.id)+'\')">'+
     '<button type="button" class="fav-heart'+(fav?' active':'')+'" data-id="'+esc(item.id)+'" data-name="'+nm+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Retirer des favoris : ':'Ajouter aux favoris : ')+nm+'" onclick="event.stopPropagation();toggleFav(\''+esc(item.id)+'\')">'+ICONS.heart+'</button>'+ph+
     '<div class="rest-body"><span class="rest-tag">'+typeLabel(item.type)+'</span><div class="rest-name">'+nm+'</div><div class="rest-city">'+esc(item.city||item.addr||'')+'</div></div></div>';
 }
 var WPHOTOS=null;
+function wilCodeOf(item){if(item.wil)return item.wil;for(var i=0;i<WILAYAS.length;i++)if(WILAYAS[i][1]===item.city)return WILAYAS[i][0];return '';}
+function wilPhotoSlot(item,ic){var c=wilCodeOf(item),p=WPHOTOS&&WPHOTOS[c];if(!p)return '';var wn=esc(item.city||wilName(c));return '<div class="photo-slot"><img src="'+esc(p.photo)+'" alt="Photo de la wilaya de '+wn+' (pas une photo de ce lieu)" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><div class="photo-fallback">'+ICONS[ic]+'<span>'+esc(item.name)+'</span></div><span class="photo-credit">Wilaya de '+wn+'</span></div>';}
+function wilSheetPhoto(item,ph){var c=wilCodeOf(item),w=WPHOTOS&&WPHOTOS[c],u=w&&safeUrl(w.photo);if(!u)return;var wn=esc(item.city||wilName(c)),lk=w.file?safeUrl('https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(String(w.file).replace(/ /g,'_'))):'';ph.innerHTML='<div class="photo-slot"><img src="'+esc(u)+'" alt="Photo de la wilaya de '+wn+'" decoding="async" onerror="this.style.display=\'none\'"></div><div class="photo-credit-line">Photo de la wilaya de '+wn+' (illustration : pas une photo de ce lieu) — '+(lk?'<a href="'+esc(lk)+'" target="_blank" rel="noopener">Wikimedia Commons</a> : auteur et licence sur la page du fichier':'Wikimedia Commons')+'</div>';}
+/* ===== Slider aléatoire des wilayas (accueil) ===== */
+var WS_LIST=null,wsPause=0,wsTimer=null;
+function wsShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function wsSlideHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="ws-slide" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.remove();">':'')+'<span class="ws-t"><small>Wilaya '+w[0]+'</small>'+esc(w[1])+'</span></div>';}
+function renderWilSlider(){var el=document.getElementById('wil-slider');if(!el)return;if(!WS_LIST)WS_LIST=wsShuffle(WILAYAS).slice(0,12);var x=el.scrollLeft;el.innerHTML=WS_LIST.map(wsSlideHTML).join('');el.scrollLeft=x;}
+function startWilSlider(){
+  var el=document.getElementById('wil-slider');if(!el)return;renderWilSlider();
+  var n=0,iv=setInterval(function(){n++;if(WPHOTOS&&Object.keys(WPHOTOS).length){clearInterval(iv);renderWilSlider();}else if(n>24)clearInterval(iv);},500);
+  ['pointerdown','wheel','focusin'].forEach(function(ev){el.addEventListener(ev,function(){wsPause=Date.now()+6000;},{passive:true});});
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  clearInterval(wsTimer);wsTimer=setInterval(function(){
+    var v=document.getElementById('view-accueil');if(document.hidden||Date.now()<wsPause||!v||!v.classList.contains('active'))return;
+    var s=el.querySelector('.ws-slide');if(!s)return;
+    if(el.scrollLeft+el.clientWidth>=el.scrollWidth-6)el.scrollTo({left:0,behavior:'smooth'});else el.scrollBy({left:s.offsetWidth+10,behavior:'smooth'});
+  },3500);
+}
 function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
 function renderDestGrid(id){var h='';WILAYAS.forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;
-  if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph2')||'null');}catch(e){}
+  if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph3')||'null');}catch(e){}
     if(c&&c.t&&Date.now()-c.t<6048e5&&c.w&&Object.keys(c.w).length){WPHOTOS=c.w;renderDestGrid(id);return;}
-    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph2',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;WILAYAS.forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
+    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph3',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;WILAYAS.forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
 }
 function renderPlaces(){}function renderActs(){}
 /* ----- Recherche (accueil) ----- */
@@ -1198,20 +1221,20 @@ function placeSheetHTML(item){
   return h+ctaRow(item)+'</div>';
 }
 function enrichSheet(item){
-  if(!(item.wikidata||item.wikipedia||item.commons))return;
   var key='rym_e_'+item.id,done=function(d){if(!document.getElementById('enr-desc')||document.querySelector('.sheet-fav-btn')&&document.querySelector('.sheet-fav-btn').getAttribute('data-id')!==item.id)return;applyEnrich(item,d);};
   try{var c=JSON.parse(sessionStorage.getItem(key));if(c){done(c);return;}}catch(e){}
-  apiGet({op:'enrich',wikidata:item.wikidata||'',wikipedia:item.wikipedia||'',commons:item.commons||''},function(err,d){
-    if(err){var e=document.getElementById('enr-desc');if(e)e.textContent='Description indisponible pour le moment ('+err+').';return;}
+  apiGet({op:'enrich',wikidata:item.wikidata||'',wikipedia:item.wikipedia||'',commons:item.commons||'',name:item.name||'',lat:item.lat,lon:item.lon},function(err,d){
+    if(err){var e=document.getElementById('enr-desc');if(e&&(item.wikidata||item.wikipedia||item.commons))e.textContent='Description indisponible pour le moment ('+err+').';var ph0=document.getElementById('sheet-photo');if(ph0)wilSheetPhoto(item,ph0);return;}
     try{sessionStorage.setItem(key,JSON.stringify(d));}catch(x){}
     done(d);
   });
 }
 function applyEnrich(item,d){
   var e=document.getElementById('enr-desc'),p=document.getElementById('enr-prov'),h='';
-  if(e){if(d.description){e.innerHTML=esc(d.description.text)+'<div class="sheet-text" style="font-size:11.5px;color:#6b7c70;margin-top:6px;">Source : <a href="'+esc(d.description.url)+'" target="_blank" rel="noopener">'+esc(d.description.source)+'</a> ('+esc(d.description.license)+')</div>';h+='<span>'+esc(d.description.source)+', récupéré le '+esc(fmtDate(d.fetchedAt))+'</span>';}else e.textContent='Aucune description disponible pour ce lieu.';}
+  if(e){if(d.description){e.innerHTML=esc(d.description.text)+'<div class="sheet-text" style="font-size:11.5px;color:#6b7c70;margin-top:6px;">Source : <a href="'+esc(d.description.url)+'" target="_blank" rel="noopener">'+esc(d.description.source)+'</a> ('+esc(d.description.license)+')</div>';h+='<span>'+esc(d.description.source)+', récupéré le '+esc(fmtDate(d.fetchedAt))+'</span>';}else if(item.wikidata||item.wikipedia||item.commons)e.textContent='Aucune description disponible pour ce lieu.';}
   var ph=document.getElementById('sheet-photo');
   if(d.photo&&ph){var u=safeUrl(d.photo.thumb);if(u){ph.innerHTML='<div class="photo-slot"><img src="'+esc(u)+'" alt="'+esc(item.name)+'" decoding="async" onerror="this.style.display=\'none\'"></div><div class="photo-credit-line">Photo : '+esc(d.photo.author)+' — '+esc(d.photo.license)+' — <a href="'+esc(safeUrl(d.photo.pageUrl))+'" target="_blank" rel="noopener">Wikimedia Commons</a> (photo liée à ce lieu via '+esc(d.photo.link)+')</div>';h+='<span>Photo : Wikimedia Commons ('+esc(d.photo.license)+')</span>';}}
+  if(!d.photo&&ph)wilSheetPhoto(item,ph);
   if(d.wikidataUrl)h+='<span><a href="'+esc(d.wikidataUrl)+'" target="_blank" rel="noopener">Wikidata</a> (CC0)</span>';
   if(p&&h)p.innerHTML='<b>Wikimedia</b>'+h;
 }
@@ -1247,7 +1270,7 @@ function renderCredits(){
 
 ALL_ITEMS.forEach(function(i){if(/^[rh]\d$/.test(i.id)&&i.id!=='h1')i.demo=true;delete i.budget;});
 loadState();updateStreak();updateProfile();renderHome();
-renderCatGrid('cat-grid');renderCatGrid('cat-grid-2');renderDestGrid('dest-grid');renderDestGrid('dest-grid-2');renderPlaces();renderActs();
+renderCatGrid('cat-grid');renderCatGrid('cat-grid-2');renderDestGrid('dest-grid');renderDestGrid('dest-grid-2');startWilSlider();renderPlaces();renderActs();
 a11yScan();
 (function(){
   var s=parseHash();
