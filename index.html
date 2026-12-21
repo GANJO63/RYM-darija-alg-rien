@@ -394,7 +394,6 @@ a.sheet-act-btn,a.sheet-act-btn:visited,a.sheet-act-btn:hover{color:#fff!importa
     <div class="cat-grid" id="cat-grid"></div>
     <div class="sec-title">Les wilayas</div><div class="dest-note">La loi du 4 avril 2026 porte l'Algérie à 69 wilayas (nouvelles : Aflou, El Abiodh Sidi Cheikh, El Aricha, El Kantara, Barika, Bou Saâda, Bir El Ater, Ksar El Boukhari, Ksar Chellala, Aïn Oussara, Messaad). Pendant la transition jusqu'au 31 décembre 2026, les données ouvertes suivent encore les 58 wilayas d'origine.</div>
     <div class="wil-grid" id="dest-grid"></div>
-    <div class="wil-more"><button type="button" class="wil-toggle" id="wil-toggle" aria-expanded="false" onclick="toggleWil('wil-toggle','wil-rest')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="wil-grid wil-rest" id="wil-rest" hidden></div></div>
     <div class="cta-darija" id="cta-darija">
       <div class="cta-ic">D</div>
       <div>
@@ -403,7 +402,7 @@ a.sheet-act-btn,a.sheet-act-btn:visited,a.sheet-act-btn:hover{color:#fff!importa
         <span class="cta-link">Continuer mon apprentissage &rarr;</span>
       </div>
     </div>
-    <div class="legal-foot"><a onclick="openLegal('mentions')">Mentions légales</a><span>&middot;</span><a onclick="openLegal('credits')">Crédits photos</a><span>&middot;</span><a onclick="openLegal('about')">À propos</a></div>
+    <div class="wil-more"><button type="button" class="wil-toggle" id="wil-toggle" aria-expanded="false" onclick="toggleWil('wil-toggle','wil-rest')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="wil-grid wil-rest" id="wil-rest" hidden></div></div>
   </div>
 </div>
 
@@ -413,7 +412,6 @@ a.sheet-act-btn,a.sheet-act-btn:visited,a.sheet-act-btn:hover{color:#fff!importa
     <div class="cat-grid" id="cat-grid-2"></div>
     <div class="sec-title">Les wilayas</div>
     <div class="wil-grid" id="dest-grid-2"></div>
-    <div class="legal-foot"><a onclick="openLegal('mentions')">Mentions légales</a><span>&middot;</span><a onclick="openLegal('credits')">Crédits photos</a><span>&middot;</span><a onclick="openLegal('about')">À propos</a></div>
   </div>
 </div>
 <div id="view-darija" class="view">
@@ -469,6 +467,7 @@ a.sheet-act-btn,a.sheet-act-btn:visited,a.sheet-act-btn:hover{color:#fff!importa
         <button type="button" class="bottom-btn" id="btn-save">💾 Sauvegarder</button></div>
                 <div class="data-buttons"><button type="button" class="bottom-btn" style="background:#8a5a2d;" id="btn-export">⬆️ Exporter (JSON)</button><button type="button" class="bottom-btn" style="background:#6a4c93;" id="btn-import">📂 Importer (JSON)</button><input type="file" id="import-file" accept="application/json,.json" style="display:none" aria-label="Fichier de sauvegarde RYM"></div>
                 <p id="install-help" class="install-help" style="display:none" role="status"></p>
+                <div class="legal-foot"><a onclick="openLegal('mentions')">Mentions légales</a><span>&middot;</span><a onclick="openLegal('credits')">Crédits photos</a><span>&middot;</span><a onclick="openLegal('about')">À propos</a></div>
             </div>
         </div>
     </div>
@@ -1197,7 +1196,7 @@ function ctaRow(item){
     '<div class="sheet-cta-row"><button type="button" class="sheet-act-btn" onclick="openItinerary(\''+item.id+'\')">'+ICONS.pin+' Itinéraire</button><button type="button" class="sheet-act-btn" onclick="shareItem(\''+item.id+'\')">Partager</button></div>';
 }
 /* ===== Mentions légales / crédits / à propos ===== */
-function legalFoot(){return '<div class="legal-foot"><a role="button" tabindex="0" onclick="openLegal(\'mentions\')">Mentions légales</a><span>·</span><a role="button" tabindex="0" onclick="openLegal(\'credits\')">Crédits photos</a><span>·</span><a role="button" tabindex="0" onclick="openLegal(\'about\')">À propos</a></div>';}
+function legalFoot(){return '';}
 var legalReturn='accueil';
 function openLegal(tab){
   var prev=document.querySelector('.view.active');var pid=prev?prev.id.replace('view-',''):'accueil';
