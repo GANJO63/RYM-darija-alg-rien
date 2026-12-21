@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Fredoka:wght@400;500;600&display=swap"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#2d8a4e"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Fredoka:wght@400;500;600&display=swap"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#F8F5EC"><script src="/places-config.js"></script><link rel="apple-touch-icon" href="/icon-192.png">
 <title>RYM — Algérie Tourisme &amp; Darija</title>
 <meta name="claude:search" content="Prototype de RYM, plateforme touristique sur l'Algérie (type Tripadvisor) avec module d'apprentissage de la darija intégré. Accueil touristique avec destinations, restaurants et activités, navigation par onglets Accueil/Explorer/Darija/Favoris/Profil, et application complète de darija algérienne (10 cours, cartes, QCM, phrases, tuteur IA).">
 <style>
@@ -361,6 +361,10 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
 .wil-toggle svg{width:18px;height:18px;transition:transform .2s}.wil-toggle.open svg{transform:rotate(180deg)}
 .wil-rest{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:0}.wil-rest[hidden]{display:none}
 .chips.pick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 12px 12px;padding:0}
+
+.gp-box{margin:18px 12px 8px}.gp-title{font-family:'Baloo 2',cursive;font-weight:700;color:var(--gp);font-size:16px;margin-bottom:8px}
+.gp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.gp-actions a.chip{text-decoration:none}
+#gp-res gmp-place-search{width:100%;border:0;color-scheme:light;border-radius:16px}
 </style>
 <div class="navbar">
         <button class="prof-btn" id="prof-btn" type="button" aria-label="Mon profil"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width:20px;height:20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
@@ -1277,11 +1281,11 @@ function openListing(type){openLive(type,'','');}
 function openWilaya(code){openLive('monument',code,'');}
 function catClick(type){if(type==='darija'){switchView('darija');return;}openLive(type,'','');}
 function lvCounts(w){try{var c=JSON.parse(localStorage.getItem('rym_cn1_'+w));if(c&&Date.now()-c.t<604800000)return c.c;}catch(e){}return null;}
-function lvChips(cn,w){var h='';LCATS.forEach(function(c){if(cn&&!cn[c[0]])return;h+='<button type="button" class="chip'+(live.cat===c[0]?' on':'')+'" onclick="openLive(\''+c[0]+'\',\''+w+'\',\'\')">'+c[1]+'</button>';});return h;}
+function lvChips(cn,w){var h='';LCATS.concat(GP_ONLY).forEach(function(c){if(cn&&!cn[c[0]]&&GP_ONLY.indexOf(c)<0)return;h+='<button type="button" class="chip'+(live.cat===c[0]?' on':'')+'" onclick="openLive(\''+c[0]+'\',\''+w+'\',\'\')">'+c[1]+'</button>';});return h;}
 function showLive(){
   showView('listing');
   var W=live.wil,h=backBtn('listBack()'),cn=W?lvCounts(W):null;
-  if(cn){var tot=0;for(var k in cn)tot+=cn[k];if(!tot)cn=null;else if(!cn[live.cat]){for(var z=0;z<LCATS.length;z++)if(cn[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}}}
+  if(cn){var tot=0;for(var k in cn)tot+=cn[k];if(!tot)cn=null;else if(!cn[live.cat]&&GP_CATS.indexOf(live.cat)<0){for(var z=0;z<LCATS.length;z++)if(cn[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}}}
   if(W){
     var wp=WPHOTOS&&WPHOTOS[W];
     h+='<div class="dest-hub">'+(wp?'<img src="'+esc(wp.photo)+'" alt="">':'')+'<h2>'+esc(wilName(W))+'</h2></div><div class="chips lv-chips" id="lv-chips" style="margin:4px 12px;display:flex;flex-wrap:wrap;gap:6px">'+(cn?lvChips(cn,W):'')+'</div>';
@@ -1290,24 +1294,24 @@ function showLive(){
     TOP9.forEach(function(c){h+='<button type="button" class="chip" onclick="openLive(\''+live.cat+'\',\''+c+'\',\'\')">'+wilName(c)+'</button>';});
     h+='</div><div class="wil-more"><button type="button" class="wil-toggle" id="lv-tg" aria-expanded="false" onclick="toggleWil(\'lv-tg\',\'lv-rest\')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="chips wil-rest" id="lv-rest" hidden>'+wilChips(live.cat)+'</div></div>';
   }
-  document.getElementById('listing-scroll').innerHTML=h+'<div id="live-res" aria-live="polite"></div>'+legalFoot();
+  document.getElementById('listing-scroll').innerHTML=h+'<div id="live-res" aria-live="polite"></div><div id="gp-box" class="gp-box"></div>'+legalFoot();
   if(W&&!cn){
     var L0=live;apiGet({op:'counts',wil:W},function(err,d){
       var c=(!err&&d&&d.counts)?d.counts:null,el=document.getElementById('lv-chips');if(live.wil!==W||!el)return;
       if(c){try{localStorage.setItem('rym_cn1_'+W,JSON.stringify({t:Date.now(),c:c}));}catch(e){}}
       var t=0;if(c)for(var k in c)t+=c[k];
-      if(c&&!t){el.innerHTML='';document.getElementById('live-res').innerHTML='<div class="listing-empty">Aucun lieu référencé pour cette ville pour le moment.</div>';return;}
-      if(c&&!c[live.cat]){for(var z=0;z<LCATS.length;z++)if(c[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}el.innerHTML=lvChips(c,W);runLive();return;}
+      if(c&&!t){el.innerHTML=lvChips(null,W);document.getElementById('live-res').innerHTML='<div class="listing-empty">Aucun lieu référencé pour cette ville pour le moment.</div>';return;}
+      if(c&&!c[live.cat]&&GP_CATS.indexOf(live.cat)<0){for(var z=0;z<LCATS.length;z++)if(c[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}el.innerHTML=lvChips(c,W);runLive();return;}
       el.innerHTML=lvChips(c,W);
     });
     el0=document.getElementById('lv-chips');if(el0)el0.innerHTML=lvChips(null,W);
   }
-  runLive();
+  gpRender();runLive();
 }
 var el0=null;
 function runLive(){
   var box=document.getElementById('live-res'),L=live;
-  if(!L.wil&&L.q.length<3){box.innerHTML='';return;}
+  if(GP_ONLY.some(function(c){return c[0]===L.cat;})||(!L.wil&&L.q.length<3)){box.innerHTML='';return;}
   var key='rym_l3_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
   if(ck&&Date.now()-ck.t<3600000){renderLive(ck.d,L);return;}
   box.innerHTML='<div class="listing-empty">Chargement des données ouvertes (quelques secondes)…</div>';
@@ -1316,6 +1320,53 @@ function runLive(){
     if(err){box.innerHTML='<div class="listing-empty">'+esc(err)+'<br><button type="button" class="chip on" style="margin-top:10px" onclick="runLive()">Réessayer</button></div>';return;}
     try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),d:d}));}catch(e){}
     renderLive(d,L);
+  });
+}
+/* ----- Google Places UI Kit (PlaceSearchElement) : actif seulement si une clé est configurée dans places-config.js ----- */
+var GP_CATS=['restaurant','cafe','hotel','shop','activity'];
+var GP_ONLY=[['shop','Commerces'],['activity','Activités']];
+var GP_Q={restaurant:'restaurants',cafe:'cafés',hotel:'hôtels',shop:'commerces',activity:'activités touristiques et loisirs'};
+function gpCfg(){return window.RYM_GMAPS||{};}
+function gpQuery(cat,w){return (GP_Q[cat]||'lieux')+' '+wilName(w)+', Algérie';}
+function gpMapsUrl(q,id){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+(id?'&query_place_id='+encodeURIComponent(id):'');}
+function gpDay(){return new Date().toISOString().slice(0,10);}
+function gpUsed(){try{var o=JSON.parse(localStorage.getItem('rym_gp_q'));if(o&&o.d===gpDay())return o.n;}catch(e){}return 0;}
+function gpBump(){try{localStorage.setItem('rym_gp_q',JSON.stringify({d:gpDay(),n:gpUsed()+1}));}catch(e){}}
+function gpLoadLib(key,cb){
+  if(window.google&&google.maps&&google.maps.importLibrary){google.maps.importLibrary('places').then(function(){cb();},function(){cb('lib');});return;}
+  window.__gpReady=function(){google.maps.importLibrary('places').then(function(){cb();},function(){cb('lib');});};
+  var sc=document.createElement('script');sc.async=true;sc.onerror=function(){cb('net');};
+  sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&loading=async&libraries=places&v=weekly&language=fr&region=DZ&callback=__gpReady';
+  document.head.appendChild(sc);
+}
+function gpRender(){
+  var box=document.getElementById('gp-box');if(!box)return;
+  if(!live.wil||GP_CATS.indexOf(live.cat)<0){box.innerHTML='';return;}
+  var q=gpQuery(live.cat,live.wil),k=gpCfg().key,h='<div class="gp-title">Établissements sur Google Maps</div>';
+  h+='<div class="gp-actions">';
+  if(k)h+='<button type="button" class="chip on" onclick="gpLoad()">Afficher ici</button>';
+  h+='<a class="chip'+(k?'':' on')+'" href="'+esc(gpMapsUrl(q))+'" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div><div id="gp-res"></div>';
+  box.innerHTML=h;
+}
+function gpLoad(){
+  var res=document.getElementById('gp-res'),k=gpCfg().key,max=gpCfg().maxPerDay||12,q=gpQuery(live.cat,live.wil);
+  if(!res||!k)return;
+  if(gpUsed()>=max){res.innerHTML='<div class="listing-empty">Limite quotidienne atteinte sur cet appareil. Utilise « Ouvrir dans Google Maps ».</div>';return;}
+  res.innerHTML='<div class="listing-empty">Chargement…</div>';
+  gpLoadLib(k,function(err){
+    if(err||!document.getElementById('gp-res')){if(document.getElementById('gp-res'))document.getElementById('gp-res').innerHTML='<div class="listing-empty">Google indisponible pour le moment. Utilise « Ouvrir dans Google Maps ».</div>';return;}
+    gpBump();
+    var el=document.createElement('gmp-place-search');el.setAttribute('selectable','');
+    var rq=document.createElement('gmp-place-text-search-request');rq.setAttribute('max-result-count',String(gpCfg().maxResults||8));rq.setAttribute('text-query',q);el.appendChild(rq);
+    el.appendChild(document.createElement('gmp-place-all-content'));
+    var at=document.createElement('gmp-place-attribution');at.setAttribute('light-scheme-color','black');at.setAttribute('dark-scheme-color','white');el.appendChild(at);
+    el.addEventListener('gmp-select',function(e){
+      var pl=e.place;if(!pl)return;
+      var go=function(){var n='';try{n=pl.displayName||'';}catch(x){}window.open(gpMapsUrl(n||q,pl.id),'_blank','noopener');};
+      if(pl.fetchFields)pl.fetchFields({fields:['displayName']}).then(go,go);else go();
+    });
+    el.addEventListener('gmp-error',function(){var r=document.getElementById('gp-res');if(r)r.innerHTML='<div class="listing-empty">Résultats Google indisponibles. Utilise « Ouvrir dans Google Maps ».</div>';});
+    var r=document.getElementById('gp-res');r.innerHTML='';r.appendChild(el);
   });
 }
 var LIVE_ITEMS=[];
@@ -1338,7 +1389,7 @@ function renderLive(d,L){
   var wn=wilName(L.wil),items=(d.items||[]).map(function(x){var it={};for(var k in x)it[k]=x[k];it.type=x.cat;it.city=wn;return it;});
   items.forEach(function(it){for(var i=0;i<ALL_ITEMS.length;i++)if(ALL_ITEMS[i].id===it.id){ALL_ITEMS[i]=it;return;}ALL_ITEMS.push(it);});
   LIVE_ITEMS=items;
-  var h=(items.length?'<button type="button" class="chip on map-toggle" onclick="toggleAllMap()">Carte des résultats</button><div id="map-all-box" data-on="0"></div>':'')+'<div class="listing-count">'+items.length+' résultat'+(items.length>1?'s':'')+(d.truncated?' (liste limitée : affine par nom ou catégorie)':'')+'</div><div class="listing-grid">'+(items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun lieu trouvé dans OpenStreetMap pour cette recherche. Cela ne signifie pas qu’il n’existe pas : la base est collaborative.</div>')+'</div>';
+  var h=(items.length?'<button type="button" class="chip on map-toggle" onclick="toggleAllMap()">Carte des résultats</button><div id="map-all-box" data-on="0"></div>':'')+'<div class="listing-count">'+items.length+' résultat'+(items.length>1?'s':'')+(d.truncated?' (liste limitée : affine par nom ou catégorie)':'')+'</div><div class="listing-grid">'+(items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun lieu trouvé pour cette recherche. Cela ne signifie pas qu’il n’existe pas.</div>')+'</div>';
   document.getElementById('live-res').innerHTML=h;syncFavUI();
 }
 function cardHTML(item,sizeClass){

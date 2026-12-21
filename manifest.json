@@ -1,13 +1,17 @@
 {
+  "id": "/",
   "name": "RYM — Algérie Tourisme & Darija",
   "short_name": "RYM",
-  "description": "Découvrir l'Algérie et apprendre la darija",
+  "description": "L'Algérie se découvre, se parle et se vit.",
+  "lang": "fr",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2d8a4e",
   "orientation": "portrait-primary",
+  "background_color": "#F8F5EC",
+  "theme_color": "#F8F5EC",
+  "categories": ["travel", "education"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
