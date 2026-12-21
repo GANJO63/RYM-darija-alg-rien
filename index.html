@@ -321,7 +321,7 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
 /* ===== RYM v8 : modules Darija (maquette), header uni, accueil 3x3 ===== */
 .navbar{background:var(--cr);background-image:none;box-shadow:0 1px 0 rgba(70,55,30,.08)}
 #dest-grid{max-height:none;overflow:visible;grid-template-columns:repeat(3,1fr);gap:10px}
-#dest-grid .wil-tile{min-height:84px;padding:8px 4px;display:flex;align-items:center;justify-content:center;font-size:12.5px}
+#dest-grid .wil-tile,#wil-rest .wil-tile{min-height:84px;padding:8px 4px;display:flex;align-items:center;justify-content:center;font-size:12.5px}
 .wil-all{margin:-6px 12px 18px}
 .wil-all select{width:100%;appearance:none;-webkit-appearance:none;border:0;border-radius:16px;padding:13px 40px 13px 16px;font-family:'Baloo 2',cursive;font-weight:700;font-size:15px;color:var(--gp);background:var(--cd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231F4D2E' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;box-shadow:var(--sh)}
 .detail-header{background:var(--gp);box-shadow:none;border-radius:0}
@@ -365,6 +365,9 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
 .gp-box{margin:18px 12px 8px}.gp-title{font-family:'Baloo 2',cursive;font-weight:700;color:var(--gp);font-size:16px;margin-bottom:8px}
 .gp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.gp-actions a.chip{text-decoration:none}
 #gp-res gmp-place-search{width:100%;border:0;color-scheme:light;border-radius:16px}
+.hero-text{padding-bottom:40px}.hs-credit{left:12px;right:12px;bottom:8px;max-width:none;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wil-rest{max-height:none;overflow:visible}#wil-rest.wil-grid:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+a.sheet-act-btn,a.sheet-act-btn:visited,a.sheet-act-btn:hover{color:#fff!important;text-decoration:none}
 </style>
 <div class="navbar">
         <button class="prof-btn" id="prof-btn" type="button" aria-label="Mon profil"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width:20px;height:20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
@@ -391,7 +394,7 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
     <div class="cat-grid" id="cat-grid"></div>
     <div class="sec-title">Les wilayas</div><div class="dest-note">La loi du 4 avril 2026 porte l'Algérie à 69 wilayas (nouvelles : Aflou, El Abiodh Sidi Cheikh, El Aricha, El Kantara, Barika, Bou Saâda, Bir El Ater, Ksar El Boukhari, Ksar Chellala, Aïn Oussara, Messaad). Pendant la transition jusqu'au 31 décembre 2026, les données ouvertes suivent encore les 58 wilayas d'origine.</div>
     <div class="wil-grid" id="dest-grid"></div>
-    <div class="wil-more"><button type="button" class="wil-toggle" id="wil-toggle" aria-expanded="false" onclick="toggleWil('wil-toggle','wil-rest')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="chips wil-rest" id="wil-rest" hidden></div></div>
+    <div class="wil-more"><button type="button" class="wil-toggle" id="wil-toggle" aria-expanded="false" onclick="toggleWil('wil-toggle','wil-rest')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="wil-grid wil-rest" id="wil-rest" hidden></div></div>
     <div class="cta-darija" id="cta-darija">
       <div class="cta-ic">D</div>
       <div>
@@ -1285,7 +1288,7 @@ function lvChips(cn,w){var h='';LCATS.concat(GP_ONLY).forEach(function(c){if(cn&
 function showLive(){
   showView('listing');
   var W=live.wil,h=backBtn('listBack()'),cn=W?lvCounts(W):null;
-  if(cn){var tot=0;for(var k in cn)tot+=cn[k];if(!tot)cn=null;else if(!cn[live.cat]&&GP_CATS.indexOf(live.cat)<0){for(var z=0;z<LCATS.length;z++)if(cn[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}}}
+  if(cn){var tot=0;for(var k in cn)tot+=cn[k];if(!tot)cn=null;else if(!cn[live.cat]&&GP_CATS.indexOf(live.cat)<0&&live.cat!=='all'){for(var z=0;z<LCATS.length;z++)if(cn[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}}}
   if(W){
     var wp=WPHOTOS&&WPHOTOS[W];
     h+='<div class="dest-hub">'+(wp?'<img src="'+esc(wp.photo)+'" alt="">':'')+'<h2>'+esc(wilName(W))+'</h2></div><div class="chips lv-chips" id="lv-chips" style="margin:4px 12px;display:flex;flex-wrap:wrap;gap:6px">'+(cn?lvChips(cn,W):'')+'</div>';
@@ -1301,7 +1304,7 @@ function showLive(){
       if(c){try{localStorage.setItem('rym_cn1_'+W,JSON.stringify({t:Date.now(),c:c}));}catch(e){}}
       var t=0;if(c)for(var k in c)t+=c[k];
       if(c&&!t){el.innerHTML=lvChips(null,W);document.getElementById('live-res').innerHTML='<div class="listing-empty">Aucun lieu référencé pour cette ville pour le moment.</div>';return;}
-      if(c&&!c[live.cat]&&GP_CATS.indexOf(live.cat)<0){for(var z=0;z<LCATS.length;z++)if(c[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}el.innerHTML=lvChips(c,W);runLive();return;}
+      if(c&&!c[live.cat]&&GP_CATS.indexOf(live.cat)<0&&live.cat!=='all'){for(var z=0;z<LCATS.length;z++)if(c[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}el.innerHTML=lvChips(c,W);runLive();return;}
       el.innerHTML=lvChips(c,W);
     });
     el0=document.getElementById('lv-chips');if(el0)el0.innerHTML=lvChips(null,W);
@@ -1412,7 +1415,18 @@ function hsShow(n){var L=HS.list;if(!L.length)return;HS.i=(n+L.length)%L.length;
   var cr=document.getElementById('hs-credit');if(cr)cr.innerHTML='Photo : '+esc(L[HS.i].author||'auteur inconnu')+' — '+esc(L[HS.i].license||'')+(L[HS.i].link?' — <a href="'+esc(L[HS.i].link)+'" target="_blank" rel="noopener">source</a>':'');
 }
 function hsStart(){clearInterval(HS.t);if(HS.list.length>1)HS.t=setInterval(function(){if(!document.hidden)hsShow(HS.i+1);},5000);}
-function hsOpen(){var s=HS.list[HS.i];if(s)openWilaya(s.wil);}
+function hsOpen(){
+  var s=HS.list[HS.i];if(!s)return;
+  var nm=String(s.name||'').split(/[(,]/)[0].trim();
+  var fb=function(){openLive('all',s.wil,nm);};
+  if(!s.qid){fb();return;}
+  var id='wd:'+s.qid;
+  if(byId(id)){openSheet(id);return;}
+    apiGet({op:'item',id:id,cat:'monument'},function(err,d){
+    if(err||!d||!d.item){fb();return;}
+    var it=d.item;it.type=it.cat;it.city=wilName(s.wil);ALL_ITEMS.push(it);openSheet(it.id);
+  });
+}
 function initHeroSlider(){
   var box=document.getElementById('hs');if(!box)return;
   apiGet({op:'slides'},function(err,d){
@@ -1436,12 +1450,13 @@ var WPHOTOS=null;
 function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
 var TOP9=['16','31','25','15','06','23','13','47','11'];
 function wilFor(id){return id==='dest-grid'?WILAYAS.filter(function(w){return TOP9.indexOf(w[0])!==-1;}).sort(function(a,b){return TOP9.indexOf(a[0])-TOP9.indexOf(b[0]);}):WILAYAS;}
+function wilRestTiles(){var h='';WILAYAS.forEach(function(w){if(TOP9.indexOf(w[0])===-1)h+=wilTileHTML(w);});return h;}
 function wilChips(cat){var h='';WILAYAS.forEach(function(w){if(TOP9.indexOf(w[0])===-1)h+='<button type="button" class="chip" onclick="openLive(\''+cat+'\',\''+w[0]+'\',\'\')">'+w[1]+'</button>';});return h;}
 function toggleWil(b,p){var B=document.getElementById(b),P=document.getElementById(p);if(!B||!P)return;var o=P.hidden;P.hidden=!o;B.setAttribute('aria-expanded',o?'true':'false');B.classList.toggle('open',o);}
-function renderDestGrid(id){var h='';wilFor(id).forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;var se=document.getElementById('wil-rest');if(se&&id==='dest-grid')se.innerHTML=wilChips('monument');
+function renderDestGrid(id){var h='';wilFor(id).forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;var se=document.getElementById('wil-rest');if(se&&id==='dest-grid')se.innerHTML=wilRestTiles();
   if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph3')||'null');}catch(e){}
     if(c&&c.t&&Date.now()-c.t<6048e5&&c.w&&Object.keys(c.w).length){WPHOTOS=c.w;renderDestGrid(id);return;}
-    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph3',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;wilFor(i).forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
+    apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph3',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;wilFor(i).forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;var r2=document.getElementById('wil-rest');if(r2)r2.innerHTML=wilRestTiles();});});}
 }
 function renderPlaces(){}function renderActs(){}
 /* ----- Recherche (accueil) ----- */
@@ -1481,11 +1496,6 @@ function placeSheetHTML(item){
   h+='<div class="sheet-block"><button type="button" class="sheet-act-btn" id="map-btn" onclick="showMap(\''+esc(item.id)+'\')">Afficher la carte</button><div id="map-box"></div></div>';
   var ph=[];(TYPE_PHRASES[item.type==='cafe'?'restaurant':(item.type==='restaurant'||item.type==='hotel')?item.type:'monument']||[]).forEach(function(p){ph.push(p);});
   h+=phrasesBlock(ph.slice(0,3));
-  h+='<div class="sheet-block verif"><div class="sheet-block-title">Provenance des informations</div>'+
-   '<div class="verif-row"><b>Lieu, coordonnées, contacts</b><span><a href="'+esc(item.osmUrl)+'" target="_blank" rel="noopener">'+(item.source==='Wikidata'?'Wikidata':'OpenStreetMap')+'</a> ('+(item.source==='Wikidata'?'CC0':'ODbL')+'), récupéré le '+esc(fmtDate(item.fetchedAt))+'</span></div>'+
-   '<div class="verif-row" id="enr-prov"></div>'+
-   '<div class="verif-row"><b>Contrôle automatique</b><span>Nom et coordonnées présents ; doublons fusionnés. Données collaboratives non vérifiées sur place.</span></div>'+
-   '<div class="verif-row"><b>Itinéraire</b><span>Ouvre Google Maps sur les coordonnées OpenStreetMap ci-dessus.</span></div></div>';
   return h+ctaRow(item)+'</div>';
 }
 function enrichSheet(item){
