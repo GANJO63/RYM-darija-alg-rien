@@ -355,6 +355,12 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
 .cs-next{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;background:var(--tc);color:#fff;padding:14px;font-family:'Baloo 2',cursive;font-weight:700;font-size:17px;cursor:pointer;margin:10px 0 6px;box-shadow:0 4px 12px rgba(184,98,63,.3)}
 .cs-next svg{width:20px;height:20px;stroke:#fff}
 .cs-next.qcm{background:var(--gm);box-shadow:0 4px 12px rgba(31,77,46,.3)}
+
+.wil-more{margin:-4px 12px 18px}
+.wil-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:12px;background:var(--cd);box-shadow:var(--sh);font-family:'Baloo 2',cursive;font-weight:700;font-size:15px;color:var(--gp);cursor:pointer}
+.wil-toggle svg{width:18px;height:18px;transition:transform .2s}.wil-toggle.open svg{transform:rotate(180deg)}
+.wil-rest{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:0}.wil-rest[hidden]{display:none}
+.chips.pick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 12px 12px;padding:0}
 </style>
 <div class="navbar">
         <button class="prof-btn" id="prof-btn" type="button" aria-label="Mon profil"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width:20px;height:20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
@@ -381,7 +387,7 @@ body::before{opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='
     <div class="cat-grid" id="cat-grid"></div>
     <div class="sec-title">Les wilayas</div><div class="dest-note">La loi du 4 avril 2026 porte l'Algérie à 69 wilayas (nouvelles : Aflou, El Abiodh Sidi Cheikh, El Aricha, El Kantara, Barika, Bou Saâda, Bir El Ater, Ksar El Boukhari, Ksar Chellala, Aïn Oussara, Messaad). Pendant la transition jusqu'au 31 décembre 2026, les données ouvertes suivent encore les 58 wilayas d'origine.</div>
     <div class="wil-grid" id="dest-grid"></div>
-    <div class="wil-all"><select id="wil-all" aria-label="Toutes les wilayas" onchange="if(this.value){openWilaya(this.value);this.selectedIndex=0;}"></select></div>
+    <div class="wil-more"><button type="button" class="wil-toggle" id="wil-toggle" aria-expanded="false" onclick="toggleWil('wil-toggle','wil-rest')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="chips wil-rest" id="wil-rest" hidden></div></div>
     <div class="cta-darija" id="cta-darija">
       <div class="cta-ic">D</div>
       <div>
@@ -1270,21 +1276,38 @@ function openLive(cat,wil,q){live={cat:cat||'monument',wil:wil||'',q:q||''};show
 function openListing(type){openLive(type,'','');}
 function openWilaya(code){openLive('monument',code,'');}
 function catClick(type){if(type==='darija'){switchView('darija');return;}openLive(type,'','');}
+function lvCounts(w){try{var c=JSON.parse(localStorage.getItem('rym_cn1_'+w));if(c&&Date.now()-c.t<604800000)return c.c;}catch(e){}return null;}
+function lvChips(cn,w){var h='';LCATS.forEach(function(c){if(cn&&!cn[c[0]])return;h+='<button type="button" class="chip'+(live.cat===c[0]?' on':'')+'" onclick="openLive(\''+c[0]+'\',\''+w+'\',\'\')">'+c[1]+'</button>';});return h;}
 function showLive(){
   showView('listing');
-  var hub='';if(live.wil){var wp=WPHOTOS&&WPHOTOS[live.wil];hub='<div class="dest-hub">'+(wp?'<img src="'+esc(wp.photo)+'" alt="">':'')+'<h2>'+esc(wilName(live.wil))+'</h2></div><div class="chips" style="margin:4px 12px;display:flex;flex-wrap:wrap;gap:6px">';LCATS.forEach(function(c){hub+='<button type="button" class="chip'+(live.cat===c[0]?' on':'')+'" onclick="openLive(\''+c[0]+'\',\''+live.wil+'\',\'\')">'+c[1]+'</button>';});hub+='</div>';}
-  var hd=live.wil?' style="display:none"':'';var h=backBtn('listBack()')+hub+'<div class="sec-title" style="margin-top:8px;'+(live.wil?'display:none':'')+'">Explorer</div><form class="live-form"'+hd+' onsubmit="liveGo();return false;"><label class="sr-only" for="lv-cat">Catégorie</label><select id="lv-cat"><option value="all"'+(live.cat==='all'?' selected':'')+'>Toutes catégories</option>';
-  LCATS.forEach(function(c){h+='<option value="'+c[0]+'"'+(live.cat===c[0]?' selected':'')+'>'+c[1]+'</option>';});
-  h+='</select><label class="sr-only" for="lv-wil">Wilaya</label><select id="lv-wil"><option value="">Toute l’Algérie</option>';
-  WILAYAS.forEach(function(w){h+='<option value="'+w[0]+'"'+(live.wil===w[0]?' selected':'')+'>'+w[0]+' · '+w[1]+'</option>';});
-  h+='</select><input type="search" id="lv-q" placeholder="Nom (facultatif)" aria-label="Nom du lieu" maxlength="60" value="'+esc(live.q)+'"><button type="submit" class="live-go">Rechercher</button></form><div id="live-res" aria-live="polite"></div>';
-  document.getElementById('listing-scroll').innerHTML=h+legalFoot();
+  var W=live.wil,h=backBtn('listBack()'),cn=W?lvCounts(W):null;
+  if(cn){var tot=0;for(var k in cn)tot+=cn[k];if(!tot)cn=null;else if(!cn[live.cat]){for(var z=0;z<LCATS.length;z++)if(cn[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}}}
+  if(W){
+    var wp=WPHOTOS&&WPHOTOS[W];
+    h+='<div class="dest-hub">'+(wp?'<img src="'+esc(wp.photo)+'" alt="">':'')+'<h2>'+esc(wilName(W))+'</h2></div><div class="chips lv-chips" id="lv-chips" style="margin:4px 12px;display:flex;flex-wrap:wrap;gap:6px">'+(cn?lvChips(cn,W):'')+'</div>';
+  }else if(live.q.length<3){
+    h+='<div class="sec-title">Choisis une ville</div><div class="chips pick">';
+    TOP9.forEach(function(c){h+='<button type="button" class="chip" onclick="openLive(\''+live.cat+'\',\''+c+'\',\'\')">'+wilName(c)+'</button>';});
+    h+='</div><div class="wil-more"><button type="button" class="wil-toggle" id="lv-tg" aria-expanded="false" onclick="toggleWil(\'lv-tg\',\'lv-rest\')">Toutes les wilayas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="chips wil-rest" id="lv-rest" hidden>'+wilChips(live.cat)+'</div></div>';
+  }
+  document.getElementById('listing-scroll').innerHTML=h+'<div id="live-res" aria-live="polite"></div>'+legalFoot();
+  if(W&&!cn){
+    var L0=live;apiGet({op:'counts',wil:W},function(err,d){
+      var c=(!err&&d&&d.counts)?d.counts:null,el=document.getElementById('lv-chips');if(live.wil!==W||!el)return;
+      if(c){try{localStorage.setItem('rym_cn1_'+W,JSON.stringify({t:Date.now(),c:c}));}catch(e){}}
+      var t=0;if(c)for(var k in c)t+=c[k];
+      if(c&&!t){el.innerHTML='';document.getElementById('live-res').innerHTML='<div class="listing-empty">Aucun lieu référencé pour cette ville pour le moment.</div>';return;}
+      if(c&&!c[live.cat]){for(var z=0;z<LCATS.length;z++)if(c[LCATS[z][0]]){live={cat:LCATS[z][0],wil:W,q:''};break;}el.innerHTML=lvChips(c,W);runLive();return;}
+      el.innerHTML=lvChips(c,W);
+    });
+    el0=document.getElementById('lv-chips');if(el0)el0.innerHTML=lvChips(null,W);
+  }
   runLive();
 }
-function liveGo(){live={cat:document.getElementById('lv-cat').value,wil:document.getElementById('lv-wil').value,q:document.getElementById('lv-q').value.trim()};pushNav({v:'listing',k:'l~'+live.cat+'~'+live.wil+'~'+encodeURIComponent(live.q)});runLive();}
+var el0=null;
 function runLive(){
   var box=document.getElementById('live-res'),L=live;
-  if(!L.wil&&L.q.length<3){box.innerHTML='<div class="listing-empty">Choisis une wilaya, ou saisis au moins 3 lettres pour chercher dans toute l’Algérie.</div>';return;}
+  if(!L.wil&&L.q.length<3){box.innerHTML='';return;}
   var key='rym_l3_'+L.cat+'_'+L.wil+'_'+L.q.toLowerCase(),ck=null;try{ck=JSON.parse(sessionStorage.getItem(key));}catch(e){}
   if(ck&&Date.now()-ck.t<3600000){renderLive(ck.d,L);return;}
   box.innerHTML='<div class="listing-empty">Chargement des données ouvertes (quelques secondes)…</div>';
@@ -1304,7 +1327,7 @@ function toggleAllMap(){
     if(err||!window.L){box.innerHTML='<div class="sheet-text" style="margin:8px 12px">Carte indisponible (connexion).</div>';return;}
     var pts=LIVE_ITEMS.filter(function(i){return typeof i.lat==='number'&&typeof i.lon==='number';});
     if(!pts.length){box.innerHTML='<div class="sheet-text" style="margin:8px 12px">Aucun résultat géolocalisé.</div>';return;}
-    box.innerHTML='<div id="map-all"></div><div class="sheet-text" style="margin:0 12px;font-size:11.5px;color:#6b7c70">'+pts.length+' lieu(x). Les points sont les coordonnées OSM/Wikidata (centre du lieu, pas forcément l\u2019entrée).</div>';
+    box.innerHTML='<div id="map-all"></div><div class="sheet-text" style="margin:0 12px;font-size:11.5px;color:#6b7c70">'+pts.length+' lieu(x). Position approximative (centre du lieu, pas forcément l\u2019entrée).</div>';
     var m=L.map('map-all',{scrollWheelZoom:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
     var b=[];pts.forEach(function(i){var mk=L.marker([i.lat,i.lon]).addTo(m);var el=document.createElement('div');var bt=document.createElement('button');bt.type='button';bt.className='chip on';bt.textContent=i.name;bt.onclick=function(){openSheet(i.id);};el.appendChild(bt);mk.bindPopup(el);b.push([i.lat,i.lon]);});
@@ -1316,7 +1339,6 @@ function renderLive(d,L){
   items.forEach(function(it){for(var i=0;i<ALL_ITEMS.length;i++)if(ALL_ITEMS[i].id===it.id){ALL_ITEMS[i]=it;return;}ALL_ITEMS.push(it);});
   LIVE_ITEMS=items;
   var h=(items.length?'<button type="button" class="chip on map-toggle" onclick="toggleAllMap()">Carte des résultats</button><div id="map-all-box" data-on="0"></div>':'')+'<div class="listing-count">'+items.length+' résultat'+(items.length>1?'s':'')+(d.truncated?' (liste limitée : affine par nom ou catégorie)':'')+'</div><div class="listing-grid">'+(items.length?items.map(function(i){return cardHTML(i,'rest-card');}).join(''):'<div class="listing-empty">Aucun lieu trouvé dans OpenStreetMap pour cette recherche. Cela ne signifie pas qu’il n’existe pas : la base est collaborative.</div>')+'</div>';
-  h+='<div class="live-attr">'+esc(d.attribution||'')+' · données récupérées le '+esc(fmtDate(d.fetchedAt))+' · '+(d.rejected||0)+' sans nom/coordonnées écartés · '+(d.duplicates||0)+' doublon(s) fusionné(s)</div>';
   document.getElementById('live-res').innerHTML=h;syncFavUI();
 }
 function cardHTML(item,sizeClass){
@@ -1363,7 +1385,9 @@ var WPHOTOS=null;
 function wilTileHTML(w){var p=WPHOTOS&&WPHOTOS[w[0]];return '<div class="wil-tile'+(p?' has-ph':'')+'" role="button" tabindex="0" onclick="openWilaya(\''+w[0]+'\')">'+(p?'<img src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-ph\');this.remove();">':'')+'<span class="wt"><small>'+w[0]+'</small><br>'+w[1]+'</span></div>';}
 var TOP9=['16','31','25','15','06','23','13','47','11'];
 function wilFor(id){return id==='dest-grid'?WILAYAS.filter(function(w){return TOP9.indexOf(w[0])!==-1;}).sort(function(a,b){return TOP9.indexOf(a[0])-TOP9.indexOf(b[0]);}):WILAYAS;}
-function renderDestGrid(id){var h='';wilFor(id).forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;var se=document.getElementById('wil-all');if(se&&id==='dest-grid'){var o='<option value="" selected>Toutes les wilayas</option>';WILAYAS.forEach(function(w){o+='<option value="'+w[0]+'">'+w[0]+' - '+w[1]+'</option>';});se.innerHTML=o;}
+function wilChips(cat){var h='';WILAYAS.forEach(function(w){if(TOP9.indexOf(w[0])===-1)h+='<button type="button" class="chip" onclick="openLive(\''+cat+'\',\''+w[0]+'\',\'\')">'+w[1]+'</button>';});return h;}
+function toggleWil(b,p){var B=document.getElementById(b),P=document.getElementById(p);if(!B||!P)return;var o=P.hidden;P.hidden=!o;B.setAttribute('aria-expanded',o?'true':'false');B.classList.toggle('open',o);}
+function renderDestGrid(id){var h='';wilFor(id).forEach(function(w){h+=wilTileHTML(w);});var el=document.getElementById(id);if(el)el.innerHTML=h;var se=document.getElementById('wil-rest');if(se&&id==='dest-grid')se.innerHTML=wilChips('monument');
   if(WPHOTOS===null&&API){WPHOTOS={};var c=null;try{c=JSON.parse(localStorage.getItem('rym_wph3')||'null');}catch(e){}
     if(c&&c.t&&Date.now()-c.t<6048e5&&c.w&&Object.keys(c.w).length){WPHOTOS=c.w;renderDestGrid(id);return;}
     apiGet({op:'wilayas'},function(err,d){if(err||!d||!d.wilayas)return;WPHOTOS=d.wilayas;try{localStorage.setItem('rym_wph3',JSON.stringify({t:Date.now(),w:WPHOTOS}));}catch(e){}['dest-grid','dest-grid-2'].forEach(function(i){var e2=document.getElementById(i),hh='';if(!e2)return;wilFor(i).forEach(function(w){hh+=wilTileHTML(w);});e2.innerHTML=hh;});});}
@@ -1396,7 +1420,7 @@ function placeSheetHTML(item){
   if(item.addr)rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>'+esc(item.addr)+'</span></div>';
   if(item.phone)rows+='<div class="sheet-info-row">'+ICONS.phone+'<span>'+esc(item.phone)+'</span></div>';
   var w=safeUrl(item.website);if(w)rows+='<div class="sheet-info-row">'+ICONS.pin+'<span><a href="'+esc(w)+'" target="_blank" rel="noopener noreferrer">Site Internet</a></span></div>';
-  if(item.hours)rows+='<div class="sheet-info-row">'+ICONS.clock+'<span>'+esc(item.hours)+' <em>(saisi par les contributeurs OpenStreetMap, non confirmé)</em></span></div>';
+  if(item.hours)rows+='<div class="sheet-info-row">'+ICONS.clock+'<span>'+esc(item.hours)+' <em>(non confirmé)</em></span></div>';
   rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>Wilaya : '+esc(item.city||'non précisée')+(item.commune?' · Ville / commune (OSM) : '+esc(item.commune):' · Commune : non renseignée')+(item.quartier?' · Quartier : '+esc(item.quartier):'')+'</span></div>';
   var CT={point:'point OSM du lieu (entrée réelle non vérifiée)',centre:'centre géométrique du tracé OSM (ce n\u2019est pas l\u2019entrée)',wikidata:'coordonnée Wikidata (précision non vérifiée)'};
   rows+='<div class="sheet-info-row">'+ICONS.pin+'<span>GPS : '+Number(item.lat).toFixed(5)+', '+Number(item.lon).toFixed(5)+' — '+(CT[item.coordType]||'origine non précisée')+'</span></div>';

@@ -176,6 +176,17 @@ async function gplaces(q) {
   const items = (j.places || []).map(p => ({ id: 'gp:' + p.id, cat: q.cat === 'hotel' ? 'hotel' : 'restaurant', name: (p.displayName || {}).text || '', addr: p.formattedAddress || '', lat: p.location && p.location.latitude, lon: p.location && p.location.longitude, mapsUrl: p.googleMapsUri || '', rating: p.rating, coordType: 'google', source: 'Google Maps', photo: '' }));
   return [200, { items, attribution: 'Données © Google Maps', notice: 'Affichage soumis aux conditions Google Maps Platform ; ne pas stocker ces données.' }, false];
 }
+async function counts(q) {
+  const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
+  if (!wil) return [400, { error: 'wilaya requise' }];
+  const keys = Object.keys(CAT);
+  const qs = '[out:json][timeout:25];area["ISO3166-2"="DZ-' + wil + '"]->.a;' + keys.map(k => '(' + CAT[k].map(f => 'nwr' + f + '["name"](area.a);').join('') + ');out count;').join('');
+  try {
+    const j = await Promise.any(ENDPOINTS.map(ep => getJSON(ep + '?data=' + encodeURIComponent(qs), {}, 9000).then(r => { if (!r || !Array.isArray(r.elements) || r.elements.length < keys.length) throw new Error('reponse incomplete'); return r; })));
+    const c = {}; keys.forEach((k, i) => { c[k] = parseInt(j.elements[i].tags && j.elements[i].tags.total, 10) || 0; });
+    return [200, { counts: c, wil, fetchedAt: new Date().toISOString() }, true];
+  } catch (e) { return [503, { error: 'indisponible', retry: true }]; }
+}
 async function places(q) {
   let cat = q.cat; const wil = /^(0[1-9]|[1-4]\d|5[0-8])$/.test(q.wil || '') ? q.wil : '';
   let name = clean(q.q);
@@ -265,6 +276,7 @@ module.exports = async (req, res) => {
     const q = req.query || {};
     if (q.op === 'item') { const [c, o, cache] = await itemById(String(q.id || ''), String(q.cat || '')); return send(c, o, cache); }
     if (q.op === 'gplaces') { const [c, o, cache] = await gplaces(q); return send(c, o, cache); }
+    if (q.op === 'counts') { const [c, o, cache] = await counts(q); return send(c, o, cache); }
     if (q.op === 'places') { const [c, o, cache] = await places(q); return send(c, o, cache); }
     if (q.op === 'enrich') { const [c, o, cache] = await enrich(q); return send(c, o, cache); }
     if (q.op === 'wilayas') { const w = await wilayaPhotos(); return send(200, { wilayas: w, count: Object.keys(w).length, fetchedAt: new Date().toISOString(), attribution: 'Wikimedia Commons (licences libres) via Wikidata' }, true); }
